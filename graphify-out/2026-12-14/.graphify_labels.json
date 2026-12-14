@@ -1,0 +1,19 @@
+{
+  "0": "App.tsx",
+  "1": "db.rs",
+  "2": "tauri.conf.json",
+  "3": "lib.rs",
+  "4": "dependencies",
+  "5": "package.json",
+  "6": "compilerOptions",
+  "7": "Editor.tsx",
+  "8": "default.json",
+  "9": "compilerOptions",
+  "10": "Noota",
+  "11": "build.rs",
+  "12": "main.rs",
+  "13": "vite-env.d.ts",
+  "14": "vite.config.ts",
+  "15": "pdf.ts",
+  "16": "searchText.ts"
+}

@@ -1,0 +1,492 @@
+{
+  ".vscode/extensions.json": {
+    "mtime": 1797179270.0,
+    "ast_hash": "a4038619f5414c01f04abbbdd4730820",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1797252807.8746371,
+    "ast_hash": "1945224595c9266070cdac448fb510e2",
+    "semantic_hash": ""
+  },
+  "src-tauri/build.rs": {
+    "mtime": 1797179270.0,
+    "ast_hash": "1be34a5c61c2c35365de3dab14298f0b",
+    "semantic_hash": ""
+  },
+  "src-tauri/capabilities/default.json": {
+    "mtime": 1797253388.2474172,
+    "ast_hash": "4d1def4b0c55b0bcc8bde77ab21dc425",
+    "semantic_hash": ""
+  },
+  "src-tauri/src/db.rs": {
+    "mtime": 1797253046.8623943,
+    "ast_hash": "4f86492f9e6647259c74b10039f8844f",
+    "semantic_hash": ""
+  },
+  "src-tauri/src/lib.rs": {
+    "mtime": 1797252929.17256,
+    "ast_hash": "a7a55c514652c98f51dc1863a4612899",
+    "semantic_hash": ""
+  },
+  "src-tauri/src/main.rs": {
+    "mtime": 1797179431.5236616,
+    "ast_hash": "f8f30105fc43fd2b9c22b7c9b9235138",
+    "semantic_hash": ""
+  },
+  "src-tauri/tauri.conf.json": {
+    "mtime": 1797253380.749473,
+    "ast_hash": "13d5558e90b846af66557243f235611f",
+    "semantic_hash": ""
+  },
+  "src/App.tsx": {
+    "mtime": 1797255696.6366148,
+    "ast_hash": "73d5b882eb998db5e7ba1def599530cf",
+    "semantic_hash": ""
+  },
+  "src/components/Editor.tsx": {
+    "mtime": 1797253449.111045,
+    "ast_hash": "087f37d1d4ce17bd0fa7274aa8fb1ec0",
+    "semantic_hash": ""
+  },
+  "src/components/PageIconPicker.tsx": {
+    "mtime": 1797182635.4522896,
+    "ast_hash": "6533035fd5216d09c44072c9a60768e2",
+    "semantic_hash": ""
+  },
+  "src/components/Sidebar.tsx": {
+    "mtime": 1797252991.3803706,
+    "ast_hash": "cd9e47615f2604fe36faeb2701646b59",
+    "semantic_hash": ""
+  },
+  "src/components/ThemeSync.tsx": {
+    "mtime": 1797182636.7468774,
+    "ast_hash": "5be847b7e421c26ed8be22f4d3308a4c",
+    "semantic_hash": ""
+  },
+  "src/components/callout.tsx": {
+    "mtime": 1797252383.8133695,
+    "ast_hash": "415097fed1ea0f3b2da78ae23471e98b",
+    "semantic_hash": ""
+  },
+  "src/components/pageLink.tsx": {
+    "mtime": 1797184869.506101,
+    "ast_hash": "181fbfd3396cfffd834878897c5390b5",
+    "semantic_hash": ""
+  },
+  "src/lib/api.ts": {
+    "mtime": 1797252934.6400633,
+    "ast_hash": "6c23f202c21afae89cb1d049373342f0",
+    "semantic_hash": ""
+  },
+  "src/lib/pages.ts": {
+    "mtime": 1797183297.981832,
+    "ast_hash": "3d43983f48bac80a3671d462545beb59",
+    "semantic_hash": ""
+  },
+  "src/lib/theme.ts": {
+    "mtime": 1797182589.9974418,
+    "ast_hash": "d498b02b87c88e3f6ac2f841b78a8e52",
+    "semantic_hash": ""
+  },
+  "src/lib/uploads.ts": {
+    "mtime": 1797253381.1499536,
+    "ast_hash": "f997846d28a308b7f76f140cd99da313",
+    "semantic_hash": ""
+  },
+  "src/main.tsx": {
+    "mtime": 1797183783.443851,
+    "ast_hash": "595b21ea2dc20a15627f32544e61a64d",
+    "semantic_hash": ""
+  },
+  "src/vite-env.d.ts": {
+    "mtime": 1797179270.0,
+    "ast_hash": "0352474ba2918efe13895edbc3780d94",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1797179270.0,
+    "ast_hash": "d6167f132974dd91c02900385bcea53a",
+    "semantic_hash": ""
+  },
+  "tsconfig.node.json": {
+    "mtime": 1797179270.0,
+    "ast_hash": "767b2e9abe6452170cdc399ca052cfbc",
+    "semantic_hash": ""
+  },
+  "vite.config.ts": {
+    "mtime": 1797179270.0,
+    "ast_hash": "0a1c1ef73facc5e0a2fe5c4e67230df4",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797181423.732026,
+    "ast_hash": "72a1c2d29c50e1c3c310a3921aa6531c",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1797253421.5377002,
+    "ast_hash": "762cad16c73b743473a0b334daaffba7",
+    "semantic_hash": ""
+  },
+  "public/tauri.svg": {
+    "mtime": 1797179270.0,
+    "ast_hash": "f49b888a6830a38f02ffeb65891186b1",
+    "semantic_hash": ""
+  },
+  "public/vite.svg": {
+    "mtime": 1797179270.0,
+    "ast_hash": "8e3a10e157f75ada21ab742c022d5430",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/128x128.png": {
+    "mtime": 1797253766.4081936,
+    "ast_hash": "cbd5644ba39002023892520557ff0481",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/128x128@2x.png": {
+    "mtime": 1797253766.4125648,
+    "ast_hash": "e5966d0e179cf7d5ab58fd98710ee94d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/32x32.png": {
+    "mtime": 1797253766.40541,
+    "ast_hash": "b5a00d9c583b52adc53e5b6cd3aba5c8",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square107x107Logo.png": {
+    "mtime": 1797253649.3849912,
+    "ast_hash": "d325b1a3b2d0b2bdc938ff79eba95abd",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square142x142Logo.png": {
+    "mtime": 1797253649.4236958,
+    "ast_hash": "1e854f2c984f76bcee097f5684dd906f",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square150x150Logo.png": {
+    "mtime": 1797253649.485221,
+    "ast_hash": "9e209f0a4d1800ff83585a6ebbcd3660",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square284x284Logo.png": {
+    "mtime": 1797253649.5837219,
+    "ast_hash": "d0c5ed75ff66576263f11c1dd88ba58f",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square30x30Logo.png": {
+    "mtime": 1797253649.2823515,
+    "ast_hash": "7d9de78357413bb7d9bc4d946c16c5b0",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square310x310Logo.png": {
+    "mtime": 1797253649.6991837,
+    "ast_hash": "4c4d58a1551c0d316b26a1a36f4b022a",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square44x44Logo.png": {
+    "mtime": 1797253649.3046002,
+    "ast_hash": "7241baf74b9f6e02d491c890a99bab48",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square71x71Logo.png": {
+    "mtime": 1797253649.3286126,
+    "ast_hash": "40bbf0817d7bfcdba3d087d3670a9c59",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Square89x89Logo.png": {
+    "mtime": 1797253649.3560722,
+    "ast_hash": "ec34dafb6f919605243172eef60cb896",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/StoreLogo.png": {
+    "mtime": 1797253649.2066228,
+    "ast_hash": "0987a81dead28b22903000c983be27bc",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/icon.png": {
+    "mtime": 1797253766.4152985,
+    "ast_hash": "4c239735cd57791e4ea8e038b7045392",
+    "semantic_hash": ""
+  },
+  "src/assets/react.svg": {
+    "mtime": 1797179270.0,
+    "ast_hash": "f0402b67b6ce880f65666bb49e841696",
+    "semantic_hash": ""
+  },
+  "src/lib/pageDirectory.tsx": {
+    "mtime": 1797183312.305189,
+    "ast_hash": "759dddb18b106703e02351bf5aa84f01",
+    "semantic_hash": ""
+  },
+  "src/lib/pdf.ts": {
+    "mtime": 1797252384.060267,
+    "ast_hash": "8041dad1f2bfc0217fbb9050921c7769",
+    "semantic_hash": ""
+  },
+  "src/lib/recent.ts": {
+    "mtime": 1797183271.1049843,
+    "ast_hash": "39ac6bfdb05503c273fa9252df66cb7e",
+    "semantic_hash": ""
+  },
+  "src/lib/sidebarLayout.ts": {
+    "mtime": 1797184340.07754,
+    "ast_hash": "e50259d81cfc65b6652a259ccf57b3fb",
+    "semantic_hash": ""
+  },
+  "src/components/ExportDialog.tsx": {
+    "mtime": 1797185848.6026752,
+    "ast_hash": "7a19dbd3e065b2c554295df991159897",
+    "semantic_hash": ""
+  },
+  "public/noota-logo-dark.png": {
+    "mtime": 1797253093.8453588,
+    "ast_hash": "039622c438d6df28037d764a5e79cf33",
+    "semantic_hash": ""
+  },
+  "public/noota-logo.png": {
+    "mtime": 1797253128.1670077,
+    "ast_hash": "e58ff37fb0cc37879ad4414b1cbee3b6",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/64x64.png": {
+    "mtime": 1797253651.5273416,
+    "ast_hash": "7b0a8b42f48cd83850ff91274f805e24",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-hdpi/ic_launcher.png": {
+    "mtime": 1797253653.520247,
+    "ast_hash": "5ad7dfbd433878c223452a19a61b70c5",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png": {
+    "mtime": 1797253653.0856946,
+    "ast_hash": "8c68d565c4ae31f1458de9a18f0a1634",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png": {
+    "mtime": 1797253653.5021982,
+    "ast_hash": "9d6835e814570de2ac748e29a111f69d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-mdpi/ic_launcher.png": {
+    "mtime": 1797253653.5538294,
+    "ast_hash": "dd98003ea7e188313679ec2c175636da",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png": {
+    "mtime": 1797253653.1120617,
+    "ast_hash": "ae10767be5802d8041045c800cab84fc",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png": {
+    "mtime": 1797253653.537327,
+    "ast_hash": "ef821f4532499e9a3b4c22551e0af465",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png": {
+    "mtime": 1797253653.5961118,
+    "ast_hash": "edc95ec3cbda64b4502ebf95cee9ea5b",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797253653.1686683,
+    "ast_hash": "df27ca6313752cd08a845480cd865097",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png": {
+    "mtime": 1797253653.5748522,
+    "ast_hash": "f7bdbbf7fdc4a0ee33a90c0729c502e1",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png": {
+    "mtime": 1797253653.649322,
+    "ast_hash": "4ef4f7916071f9025210cdbdc148c846",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797253653.3000875,
+    "ast_hash": "7f091f1f6024e8a5b7c963f9dc4edc35",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png": {
+    "mtime": 1797253653.623766,
+    "ast_hash": "2bbc675a8fb6e7acc85f91bddc1d8895",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png": {
+    "mtime": 1797253653.7232754,
+    "ast_hash": "ba935c0ad32aad4cfdb7a06bf0680aaf",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png": {
+    "mtime": 1797253653.4807997,
+    "ast_hash": "ba14c6be032610d7642de3c0d76bbeac",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png": {
+    "mtime": 1797253653.6883745,
+    "ast_hash": "9618299fda153360b8ef1ed5341fe418",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-20x20@1x.png": {
+    "mtime": 1797253651.91009,
+    "ast_hash": "c6cdf34290b2973a7badd0dfab55daea",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-20x20@2x-1.png": {
+    "mtime": 1797253651.895731,
+    "ast_hash": "dc2b9552b683547a9fcef4375b3cbefd",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-20x20@2x.png": {
+    "mtime": 1797253651.9257166,
+    "ast_hash": "dc2b9552b683547a9fcef4375b3cbefd",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-20x20@3x.png": {
+    "mtime": 1797253651.9423132,
+    "ast_hash": "6a569c40eaa5131a4a995d7d71dc95de",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-29x29@1x.png": {
+    "mtime": 1797253651.977176,
+    "ast_hash": "eb7688202a96f17d28dd1ece4267a30f",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-29x29@2x-1.png": {
+    "mtime": 1797253651.958905,
+    "ast_hash": "b7677d1b562ec07e352d21df49bee81d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-29x29@2x.png": {
+    "mtime": 1797253651.994875,
+    "ast_hash": "b7677d1b562ec07e352d21df49bee81d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-29x29@3x.png": {
+    "mtime": 1797253652.0153544,
+    "ast_hash": "90ad01471820a7f527ed0b03fee1be73",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-40x40@1x.png": {
+    "mtime": 1797253652.0505598,
+    "ast_hash": "dc2b9552b683547a9fcef4375b3cbefd",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-40x40@2x-1.png": {
+    "mtime": 1797253652.0349946,
+    "ast_hash": "fc4ed15e985c509e6529ca4f6c51b398",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-40x40@2x.png": {
+    "mtime": 1797253652.0689235,
+    "ast_hash": "fc4ed15e985c509e6529ca4f6c51b398",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-40x40@3x.png": {
+    "mtime": 1797253652.0932417,
+    "ast_hash": "4da4a75ee6c4d70e333b4f1fc41cfd86",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-512@2x.png": {
+    "mtime": 1797253653.048273,
+    "ast_hash": "946a000c5465aa0c53ad26b864608d8a",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-60x60@2x.png": {
+    "mtime": 1797253652.1178334,
+    "ast_hash": "4da4a75ee6c4d70e333b4f1fc41cfd86",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-60x60@3x.png": {
+    "mtime": 1797253652.1554554,
+    "ast_hash": "37018d5b98d2f01e0fb9f2477e7d517b",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-76x76@1x.png": {
+    "mtime": 1797253652.1735585,
+    "ast_hash": "9d8e0b4f56983da5aa9d32ffd7a06ba3",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-76x76@2x.png": {
+    "mtime": 1797253652.2044573,
+    "ast_hash": "648abbc1e0360363e0ddb14e5ad33caa",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png": {
+    "mtime": 1797253652.2472024,
+    "ast_hash": "211fff61fdc049b2358391ac6894c4d9",
+    "semantic_hash": ""
+  },
+  "src/components/SpotlightSearch.tsx": {
+    "mtime": 1797252943.999163,
+    "ast_hash": "72e6c550692bd9ac0302d513b51be787",
+    "semantic_hash": ""
+  },
+  "src/components/TrashPanel.tsx": {
+    "mtime": 1797252947.678743,
+    "ast_hash": "8c0b03ee57ecf9d866ef1c93eb4109dd",
+    "semantic_hash": ""
+  },
+  "src/lib/detectCodeLang.ts": {
+    "mtime": 1797252881.1232088,
+    "ast_hash": "0cfae5cf2475458cb9c2a4475a34cc72",
+    "semantic_hash": ""
+  },
+  "src/lib/searchText.ts": {
+    "mtime": 1797252887.114997,
+    "ast_hash": "2e8d162db6209adae80920e8651259a0",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_128x128.png": {
+    "mtime": 1797253766.0463812,
+    "ast_hash": "cbd5644ba39002023892520557ff0481",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_128x128@2x.png": {
+    "mtime": 1797253766.0745347,
+    "ast_hash": "e5966d0e179cf7d5ab58fd98710ee94d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_16x16.png": {
+    "mtime": 1797253765.9421248,
+    "ast_hash": "10d1ff55313af4b7a91a0afeabb5a21b",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_16x16@2x.png": {
+    "mtime": 1797253765.9674137,
+    "ast_hash": "b5a00d9c583b52adc53e5b6cd3aba5c8",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_256x256.png": {
+    "mtime": 1797253766.1013906,
+    "ast_hash": "e5966d0e179cf7d5ab58fd98710ee94d",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_256x256@2x.png": {
+    "mtime": 1797253766.1343815,
+    "ast_hash": "6ca2ebc68321069715ec6e40094c2007",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_32x32.png": {
+    "mtime": 1797253765.9935296,
+    "ast_hash": "b5a00d9c583b52adc53e5b6cd3aba5c8",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_32x32@2x.png": {
+    "mtime": 1797253766.0188558,
+    "ast_hash": "fb79dade259810f74c2ce12d12dac84b",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_512x512.png": {
+    "mtime": 1797253766.167204,
+    "ast_hash": "6ca2ebc68321069715ec6e40094c2007",
+    "semantic_hash": ""
+  },
+  "src-tauri/icons/Noota.iconset/icon_512x512@2x.png": {
+    "mtime": 1797253766.2237096,
+    "ast_hash": "4c239735cd57791e4ea8e038b7045392",
+    "semantic_hash": ""
+  }
+}
