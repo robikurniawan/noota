@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "publish:dmg": "bash scripts/publish-dmg.sh",
+    "release:mac": "npm run tauri -- build && npm run publish:dmg"
   },
   "dependencies": {
     "@blocknote/code-block": "^0.57.1",

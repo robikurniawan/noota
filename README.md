@@ -59,6 +59,22 @@ npm run tauri build
 
 Artifacts land under `src-tauri/target/release/bundle/` (`.app` / `.dmg`).
 
+### Publish macOS DMG to the landing page
+
+Builds the app, then uploads the DMG to [robikurniawan.github.io/noota](https://robikurniawan.github.io/noota/) (versioned + `Noota_latest_aarch64.dmg`) and refreshes the download links.
+
+```bash
+npm run release:mac
+```
+
+Upload only (after a local build already finished):
+
+```bash
+npm run publish:dmg
+```
+
+CI: workflow **Release macOS DMG** (`.github/workflows/release-mac.yml`) runs on `v*` tags or manual dispatch. Needs repo secret `PAGES_DEPLOY_KEY` (SSH deploy key with write access to `robikurniawan/robikurniawan.github.io`).
+
 ## Data
 
 Local database:

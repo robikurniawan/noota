@@ -1,0 +1,59 @@
+name: Release macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-publish:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Noota
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install frontend deps
+        run: npm ci
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build DMG
+        run: npm run tauri -- build
+
+      - name: Publish to GitHub Pages site
+        env:
+          PAGES_REPO: git@github.com:robikurniawan/robikurniawan.github.io.git
+          PAGES_BRANCH: master
+          GIT_AUTHOR_NAME: Noota Release
+          GIT_AUTHOR_EMAIL: noreply@users.noreply.github.com
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.PAGES_DEPLOY_KEY }}" > ~/.ssh/pages_deploy_key
+          chmod 600 ~/.ssh/pages_deploy_key
+          printf '%s\n' \
+            'Host github.com' \
+            '  HostName github.com' \
+            '  User git' \
+            '  IdentityFile ~/.ssh/pages_deploy_key' \
+            '  IdentitiesOnly yes' \
+            '  StrictHostKeyChecking accept-new' \
+            > ~/.ssh/config
+          bash scripts/publish-dmg.sh
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: noota-macos-dmg
+          path: src-tauri/target/release/bundle/dmg/Noota_*.dmg
+          if-no-files-found: error
