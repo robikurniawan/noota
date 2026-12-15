@@ -31,7 +31,13 @@ import {
   ExportDialog,
   type ExportOptions,
 } from "./components/ExportDialog";
+import { PageBreakGuides } from "./components/PageBreakGuides";
 import { exportBlocksToPdf, importPdfIntoEditor } from "./lib/pdf";
+import {
+  loadPdfPrintSettings,
+  savePdfPrintSettings,
+  type PdfPrintSettings,
+} from "./lib/pdfSettings";
 import {
   appendPageLinkBlock,
   displayTitle,
@@ -47,7 +53,7 @@ import "./App.css";
 
 type Status = { kind: "idle" | "saving" | "saved" | "error"; text: string };
 type Tab = { id: string; title: string; icon: string };
-type MenuPanel = "main" | "appearance" | null;
+type MenuPanel = "main" | "appearance" | "pdf" | null;
 
 const SIDEBAR_KEY = "noota.sidebarWidth";
 
@@ -81,6 +87,9 @@ export default function App() {
   const [uiTheme, setUiTheme] = useState<UiTheme>(() => loadUiTheme());
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
+  const [pdfPrint, setPdfPrint] = useState<PdfPrintSettings>(() =>
+    loadPdfPrintSettings(),
+  );
   const saveTimer = useRef<number | null>(null);
   const peekSaveTimer = useRef<number | null>(null);
   const editorRef = useRef<BlockNoteEditor | null>(null);
@@ -464,6 +473,8 @@ export default function App() {
         blocks: editor.document as never,
         scalePercent: opts.scalePercent,
         paper: opts.paper,
+        contentWidthPx: page.full_width ? 1100 : 720,
+        footerBorder: pdfPrint.footerBorder,
       });
       setStatus({ kind: "saved", text: `Exported ${path}` });
     } catch (err) {
@@ -770,6 +781,14 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    className="has-sub"
+                    onClick={() => setMenuPanel("pdf")}
+                  >
+                    PDF & print
+                    <span>›</span>
+                  </button>
+                  <button
+                    type="button"
                     className="danger"
                     onClick={() => void handleDelete(page.id)}
                   >
@@ -848,12 +867,164 @@ export default function App() {
                   </label>
                 </>
               )}
+              {menuPanel === "pdf" && (
+                <>
+                  <button
+                    type="button"
+                    className="back"
+                    onClick={() => setMenuPanel("main")}
+                  >
+                    ‹ PDF & print
+                  </button>
+                  <div className="menu-title">Page markers</div>
+                  <label className="toggle-row">
+                    <span>Soft page dividers (editor only)</span>
+                    <input
+                      type="checkbox"
+                      checked={pdfPrint.pageDividers}
+                      onChange={(e) => {
+                        const next = {
+                          ...pdfPrint,
+                          pageDividers: e.target.checked,
+                        };
+                        setPdfPrint(next);
+                        savePdfPrintSettings(next);
+                      }}
+                    />
+                  </label>
+                  <label className="toggle-row pdf-scale-row">
+                    <span>Export scale {Math.round(pdfScale)}%</span>
+                    <input
+                      type="range"
+                      min={10}
+                      max={200}
+                      step={5}
+                      value={pdfScale}
+                      onChange={(e) => {
+                        const next = Math.min(
+                          200,
+                          Math.max(10, Number(e.target.value) || 100),
+                        );
+                        setPdfScale(next);
+                        localStorage.setItem("noota.pdfScale", String(next));
+                      }}
+                    />
+                  </label>
+                  <div className="menu-title">Footer border</div>
+                  <label className="toggle-row">
+                    <span>Dual-color border</span>
+                    <input
+                      type="checkbox"
+                      checked={pdfPrint.footerBorder.enabled}
+                      onChange={(e) => {
+                        const next = {
+                          ...pdfPrint,
+                          footerBorder: {
+                            ...pdfPrint.footerBorder,
+                            enabled: e.target.checked,
+                          },
+                        };
+                        setPdfPrint(next);
+                        savePdfPrintSettings(next);
+                      }}
+                    />
+                  </label>
+                  <div className="pdf-border-fields">
+                    <label>
+                      Color 1
+                      <input
+                        type="color"
+                        value={pdfPrint.footerBorder.color1}
+                        onChange={(e) => {
+                          const next = {
+                            ...pdfPrint,
+                            footerBorder: {
+                              ...pdfPrint.footerBorder,
+                              color1: e.target.value,
+                            },
+                          };
+                          setPdfPrint(next);
+                          savePdfPrintSettings(next);
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Color 2
+                      <input
+                        type="color"
+                        value={pdfPrint.footerBorder.color2}
+                        onChange={(e) => {
+                          const next = {
+                            ...pdfPrint,
+                            footerBorder: {
+                              ...pdfPrint.footerBorder,
+                              color2: e.target.value,
+                            },
+                          };
+                          setPdfPrint(next);
+                          savePdfPrintSettings(next);
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Thick 1
+                      <input
+                        type="number"
+                        min={0.4}
+                        max={6}
+                        step={0.1}
+                        value={pdfPrint.footerBorder.thickness1}
+                        onChange={(e) => {
+                          const next = {
+                            ...pdfPrint,
+                            footerBorder: {
+                              ...pdfPrint.footerBorder,
+                              thickness1: Number(e.target.value) || 1.5,
+                            },
+                          };
+                          setPdfPrint(next);
+                          savePdfPrintSettings(next);
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Thick 2
+                      <input
+                        type="number"
+                        min={0.3}
+                        max={6}
+                        step={0.1}
+                        value={pdfPrint.footerBorder.thickness2}
+                        onChange={(e) => {
+                          const next = {
+                            ...pdfPrint,
+                            footerBorder: {
+                              ...pdfPrint.footerBorder,
+                              thickness2: Number(e.target.value) || 0.8,
+                            },
+                          };
+                          setPdfPrint(next);
+                          savePdfPrintSettings(next);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </header>
         </div>
 
         <div className="page-canvas" ref={pageCanvasRef}>
+          <PageBreakGuides
+            enabled={pdfPrint.pageDividers}
+            canvasRef={pageCanvasRef}
+            scalePercent={pdfScale}
+            paper="a4"
+            fullWidth={!!page?.full_width}
+            pageKey={page?.id || ""}
+          />
           {page && !loading ? (
             <>
               {page.cover ? (

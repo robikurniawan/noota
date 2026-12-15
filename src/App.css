@@ -809,10 +809,51 @@ button.primary {
 }
 
 .page-canvas {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
   padding-bottom: 2.5rem;
+}
+
+/* Soft page guides — class + --page-guide set by PageBreakGuides */
+.page-canvas.has-page-dividers {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--page-guide, 1019px) - 1px),
+    rgba(150, 150, 150, 0.45) calc(var(--page-guide, 1019px) - 1px),
+    rgba(150, 150, 150, 0.45) var(--page-guide, 1019px)
+  );
+  background-attachment: local;
+  background-origin: border-box;
+}
+
+.page-break-guides-meta {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.35rem 0.75rem 0;
+}
+
+.page-break-meta-label {
+  font-size: 0.65rem;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.5rem;
+}
+
+.page-canvas.pdf-capture.has-page-dividers {
+  background-image: none !important;
+}
+
+.page-canvas.pdf-capture .page-break-guides-meta {
+  display: none !important;
 }
 
 .content-inner {
@@ -965,19 +1006,25 @@ button.primary {
   top: calc(100% + 6px);
   left: 0;
   z-index: 20;
-  width: 220px;
+  width: 280px;
+  max-height: min(420px, 60vh);
   padding: 0.45rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .icon-picker-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 0.2rem;
-  margin-bottom: 0.35rem;
+  overflow: auto;
+  max-height: 320px;
+  padding-right: 0.15rem;
 }
 
 .icon-picker-grid button {
@@ -1000,7 +1047,107 @@ button.primary {
   border-radius: 6px;
   padding: 0.35rem 0.45rem;
   background: transparent;
+  color: var(--ink);
   font-size: 0.8rem;
+}
+
+.toc-block {
+  margin: 0.4rem 0 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sidebar-active);
+}
+
+.toc-title {
+  font-weight: 650;
+  font-size: 0.92rem;
+  margin-bottom: 0.45rem;
+}
+
+.toc-empty {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.toc-item {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  padding: 0.25rem 0.35rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+}
+
+.toc-item:hover {
+  background: var(--sidebar-hover);
+  color: var(--primary);
+}
+
+.toc-item.level-2 {
+  padding-left: 1rem;
+  font-size: 0.84rem;
+}
+
+.toc-item.level-3 {
+  padding-left: 1.7rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.bn-font-select {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.75rem;
+  max-width: 110px;
+  margin-inline: 0.15rem;
+}
+
+.pdf-border-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem 0.55rem;
+}
+
+.pdf-border-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.pdf-border-fields input[type="color"] {
+  width: 100%;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+}
+
+.pdf-border-fields input[type="number"] {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.3rem 0.4rem;
+  font: inherit;
 }
 
 .icon-btn {

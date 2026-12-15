@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import * as pdfjs from "pdfjs-dist";
 import { invoke } from "@tauri-apps/api/core";
 import type { BlockNoteEditor } from "@blocknote/core";
+import { pdfMarginPt } from "./pdfPageMetrics";
 const CALLOUT_EMOJI: Record<string, string> = {
   idea: "💡",
   info: "ℹ️",
@@ -38,6 +39,16 @@ type PdfOptions = {
   blocks: PdfBlock[];
   scalePercent?: number;
   paper?: "a4" | "letter";
+  /** Editor content width in CSS px — used to map image previewWidth → PDF. */
+  contentWidthPx?: number;
+  footerBorder?: {
+    enabled: boolean;
+    color1: string;
+    color2: string;
+    thickness1: number;
+    thickness2: number;
+    gap?: number;
+  };
 };
 
 type RichRun = {
@@ -46,6 +57,7 @@ type RichRun = {
   italic?: boolean;
   code?: boolean;
   link?: boolean;
+  font?: string;
 };
 
 function flattenRuns(content: unknown): RichRun[] {
@@ -55,11 +67,13 @@ function flattenRuns(content: unknown): RichRun[] {
   for (const n of content as Inline[]) {
     if (!n) continue;
     if (n.type === "text") {
+      const styles = (n.styles || {}) as Record<string, unknown>;
       out.push({
         text: n.text || "",
-        bold: !!n.styles?.bold,
-        italic: !!n.styles?.italic,
-        code: !!n.styles?.code,
+        bold: !!styles.bold,
+        italic: !!styles.italic,
+        code: !!styles.code,
+        font: typeof styles.font === "string" ? styles.font : undefined,
       });
     } else if (n.type === "link") {
       const inner = flattenRuns(n.content);
@@ -224,6 +238,49 @@ function imageToJpeg(img: HTMLImageElement, quality = 0.82): string {
   return canvas.toDataURL("image/jpeg", quality);
 }
 
+const FOOTER_BRAND_URL = "https://robikurniawan.github.io";
+const FOOTER_BRAND_LINK = "rkurnwn.dev";
+const FOOTER_BRAND_TEXT = "Noota - your offline workspace";
+
+/** Tiny emoji glyph for PDF footer (Helvetica has no emoji). */
+function renderFooterEmoji(emoji: string, sizePt: number): {
+  dataUrl: string;
+  w: number;
+  h: number;
+} | null {
+  const dpr = 3;
+  const pad = 0.5;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil((sizePt + pad * 2) * dpr);
+  canvas.height = Math.ceil((sizePt + pad * 2) * dpr);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, sizePt + pad * 2, sizePt + pad * 2);
+  ctx.font = `${sizePt}px ${EMOJI_FONT}, ${UI_FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(emoji, sizePt / 2 + pad, sizePt / 2 + pad + 0.4);
+  return {
+    dataUrl: canvas.toDataURL("image/png"),
+    w: sizePt + pad * 2,
+    h: sizePt + pad * 2,
+  };
+}
+
+/** Logo as PNG data URL at a small draw size (keeps transparency). */
+function logoToPng(img: HTMLImageElement, sizePx: number): string {
+  const canvas = document.createElement("canvas");
+  const dpr = 2;
+  canvas.width = Math.ceil(sizePx * dpr);
+  canvas.height = Math.ceil(sizePx * dpr);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/png");
+}
+
 function coverToJpeg(
   img: HTMLImageElement,
   destW: number,
@@ -261,7 +318,8 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
   });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const margin = 54 * Math.min(1, 0.7 + scale * 0.3);
+  // Keep in sync with src/lib/pdfPageMetrics.ts (editor page guides).
+  const margin = pdfMarginPt(opts.scalePercent ?? 100);
   const maxW = pageW - margin * 2;
   const s = (n: number) => Math.max(7, n * scale);
 
@@ -275,10 +333,37 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
   };
 
   const fontFace = (run: RichRun, headingBold?: boolean) => {
-    if (run.code) return ["courier", "normal"] as const;
-    if (run.bold || headingBold) return ["helvetica", "bold"] as const;
-    if (run.italic) return ["helvetica", "italic"] as const;
-    return ["helvetica", "normal"] as const;
+    const fam = (run.font || "").toLowerCase();
+    const useCourier =
+      run.code ||
+      fam.includes("mono") ||
+      fam.includes("courier") ||
+      fam.includes("consolas") ||
+      fam.includes("menlo");
+    const useTimes =
+      fam.includes("serif") ||
+      fam.includes("georgia") ||
+      fam.includes("times") ||
+      fam.includes("palatino") ||
+      fam.includes("iowan");
+    const family = useCourier ? "courier" : useTimes ? "times" : "helvetica";
+    if (run.bold || headingBold) return [family, "bold"] as const;
+    if (run.italic) return [family, "italic"] as const;
+    return [family, "normal"] as const;
+  };
+
+  const hexRgb = (hex: string): [number, number, number] => {
+    const h = hex.replace("#", "").trim();
+    const full =
+      h.length === 3
+        ? h
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : h.padEnd(6, "0").slice(0, 6);
+    const n = Number.parseInt(full, 16);
+    if (!Number.isFinite(n)) return [124, 72, 238];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };
 
   type Align = "left" | "center" | "right" | "justify";
@@ -494,29 +579,72 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
           );
         }
         y += boxH + 8;
+      } else if (type === "tableOfContents") {
+        const headings: { level: number; text: string }[] = [];
+        const collect = (nodes: PdfBlock[], depth = 0) => {
+          for (const n of nodes) {
+            if (n.type === "heading") {
+              headings.push({
+                level: Number(n.props?.level || 1),
+                text: inlineText(n.content) || "Untitled",
+              });
+            }
+            if (n.children?.length) collect(n.children, depth + 1);
+          }
+        };
+        collect(opts.blocks || []);
+        y += s(6);
+        writeRuns([{ text: "Table of Contents", bold: true }], s(12), indent, true);
+        y += s(4);
+        if (!headings.length) {
+          writeRuns(
+            [{ text: "(No headings yet)", italic: true }],
+            s(10),
+            indent,
+            false,
+            "left",
+            [140, 140, 140],
+          );
+        } else {
+          headings.forEach((h, i) => {
+            const pad = indent + (Math.min(3, Math.max(1, h.level)) - 1) * 14;
+            writeRuns(
+              [{ text: `${i + 1}.  ${h.text}` }],
+              s(10.5),
+              pad,
+            );
+          });
+        }
+        y += s(6);
       } else if (type === "image") {
         const url = String(props.url || "");
         const caption = String(props.caption || "").trim();
         const img = await loadImage(url);
         if (img) {
+          const available = Math.max(40, maxW - indent);
           const preview = Number(props.previewWidth || 0);
-          const maxImgW = Math.min(
-            maxW - indent,
-            preview > 0 ? Math.min(preview, 240) * scale : 200 * scale,
-          );
+          const editorW = Math.max(320, opts.contentWidthPx || 720);
+          let targetW = available;
+          if (preview > 0) {
+            const ratio = preview / editorW;
+            targetW = Math.min(available, available * Math.min(1, ratio));
+            // Near-full in editor → use full PDF content width
+            if (ratio >= 0.85) targetW = available;
+          }
+          const maxImgH = pageH - margin * 2 - 72;
           const { w, h } = fitBox(
             img.naturalWidth,
             img.naturalHeight,
-            maxImgW,
-            240 * scale,
+            targetW,
+            maxImgH,
           );
           ensure(h + (caption ? s(18) : 12));
           try {
             const data = imageToJpeg(img);
             if (data) {
               let x = margin + indent;
-              if (align === "center") x = margin + indent + (maxW - indent - w) / 2;
-              else if (align === "right") x = margin + indent + (maxW - indent - w);
+              if (align === "center") x = margin + indent + (available - w) / 2;
+              else if (align === "right") x = margin + indent + (available - w);
               doc.addImage(data, "JPEG", x, y, w, h);
               y += h + (caption ? 6 : 10);
             }
@@ -607,14 +735,70 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
 
   await walk(opts.blocks || [], 0);
 
+  const brandLogo = await loadImage("/noota-logo-dark.png");
+  const logoSize = 9;
+  const logoData = brandLogo ? logoToPng(brandLogo, 36) : "";
+  const emojiPaint = renderFooterEmoji("🔰", 7.5);
+
   const total = doc.getNumberOfPages();
+  const border = opts.footerBorder;
   for (let i = 1; i <= total; i += 1) {
     doc.setPage(i);
+
+    // Dual-color border flush to the bottom edge of the page (no gap between colors).
+    if (border?.enabled) {
+      const t1 = Math.max(0.4, border.thickness1 || 1.5);
+      const t2 = Math.max(0.3, border.thickness2 || 0.8);
+      const y2 = pageH - t2 / 2;
+      const y1 = pageH - t2 - t1 / 2;
+      const [r1, g1, b1] = hexRgb(border.color1 || "#7c48ee");
+      const [r2, g2, b2] = hexRgb(border.color2 || "#5424d8");
+      doc.setDrawColor(r1, g1, b1);
+      doc.setLineWidth(t1);
+      doc.line(0, y1, pageW, y1);
+      doc.setDrawColor(r2, g2, b2);
+      doc.setLineWidth(t2);
+      doc.line(0, y2, pageW, y2);
+    }
+
+    const borderReserve = border?.enabled
+      ? (border.thickness1 || 1.5) + (border.thickness2 || 0.8) + 4
+      : 0;
+    const footerBaseline = pageH - borderReserve - 8;
+    const logoY = footerBaseline - logoSize + 1.5;
+    let x = margin;
+
+    if (logoData) {
+      doc.addImage(logoData, "PNG", x, logoY, logoSize, logoSize);
+      x += logoSize + 3;
+    }
+
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
+    doc.setFontSize(7);
+    doc.setTextColor(138, 138, 138);
+    doc.text(FOOTER_BRAND_TEXT, x, footerBaseline);
+    x += doc.getTextWidth(FOOTER_BRAND_TEXT) + 2.5;
+
+    if (emojiPaint) {
+      const ey = footerBaseline - emojiPaint.h + 1.2;
+      doc.addImage(
+        emojiPaint.dataUrl,
+        "PNG",
+        x,
+        ey,
+        emojiPaint.w,
+        emojiPaint.h,
+      );
+      x += emojiPaint.w + 2;
+    }
+
+    doc.setTextColor(107, 79, 216);
+    doc.textWithLink(FOOTER_BRAND_LINK, x, footerBaseline, {
+      url: FOOTER_BRAND_URL,
+    });
+
     doc.setTextColor(140, 140, 140);
-    doc.text(title, margin, pageH - 24);
-    doc.text(String(i), pageW - margin, pageH - 24, { align: "right" });
+    doc.text(String(i), pageW - margin, footerBaseline, { align: "right" });
   }
 
   const bytes = Array.from(new Uint8Array(doc.output("arraybuffer")));

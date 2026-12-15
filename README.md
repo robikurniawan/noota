@@ -1,38 +1,97 @@
 # Noota
 
-Offline Notion-style **pages** for macOS — Tauri 2 + React + BlockNote + SQLite.
+**Noota — your offline workspace** 🔰
 
-## Model
+A Notion-style notes app for macOS. Pages live on your machine (SQLite). No account, no sync server.
 
-- Konten = **page**, bukan per tanggal
-- Page bisa punya **sub-page** (nested di sidebar)
-- Di editor, ketik `/` → pilih **Link · …** untuk memanggil page lain
-- Autosave lokal (SQLite), offline by default
+Built with **Tauri 2**, **React**, **BlockNote**, and **SQLite**.
 
-## Jalankan
+<p align="center">
+  <img src="public/noota-logo-dark.png" alt="Noota" width="120" />
+</p>
+
+## Features
+
+### Pages
+- Nested pages in the sidebar, breadcrumbs, and top tabs
+- Side peek on click; open full page via double-click or **Open full**
+- Cover image (drag to reposition), page icon picker, full-width / compact layout
+- Font presets: default, serif, mono — plus per-selection font styles
+- Soft-delete trash with restore / purge
+
+### Editor
+- BlockNote blocks: headings, lists, tables, quotes, images, code (Atom Dark), callouts
+- `/` slash menu — including **Table of Contents**, page links, callouts
+- Drag-and-drop images into the page
+- Block handle to move blocks
+- Spotlight search across pages (`⌘K`-style)
+
+### Export & print
+- Export **Markdown**, **HTML**, or **PDF** (A4 / Letter, scale %)
+- PDF footer branding + optional dual-color bottom border
+- Soft page-divider guides in the editor (aligned to export scale)
+- Import Markdown / PDF text into a page
+
+## Requirements
+
+- macOS (Apple Silicon or Intel)
+- [Node.js](https://nodejs.org/) 20+
+- [Rust](https://rustup.rs/) (for Tauri)
+
+## Develop
 
 ```bash
 npm install
 npm run tauri dev
 ```
 
+Frontend only (no native shell):
+
+```bash
+npm run dev
+```
+
+## Build
+
+```bash
+npm run tauri build
+```
+
+Artifacts land under `src-tauri/target/release/bundle/` (`.app` / `.dmg`).
+
 ## Data
 
-`~/Library/Application Support/Noota/noota.db`
+Local database:
 
-## Sudah ada
+```text
+~/Library/Application Support/Noota/noota.db
+```
 
-- Sidebar pages + search + **resize**
-- Nested pages + breadcrumbs
-- Tabs di atas
-- Side peek saat buka page (klik), full via double-click / Open full
-- Cover image, full width / compact, ganti font (default/serif/mono)
-- Callout block (`/ callout`)
-- Page link block antar halaman
-- Import / export Markdown di menu `⋯`
+Uploads (covers, images) sit next to that data directory. Everything stays offline by default.
 
-## Menyusul
+## Project layout
 
-- TOC, icon picker UI lebih kaya
-- Export/import PDF & DOCX
-- Drag-and-drop reorder / move page
+```text
+src/                 React UI (editor, sidebar, export, search)
+src/lib/             PDF export, settings, page helpers, API wrappers
+src-tauri/           Rust shell, SQLite, file I/O
+public/              Logos and static assets
+```
+
+## Stack
+
+| Layer    | Choice                          |
+|----------|---------------------------------|
+| Shell    | Tauri 2                         |
+| UI       | React 19 + Vite                 |
+| Editor   | BlockNote                       |
+| Storage  | SQLite (via Tauri commands)     |
+| PDF      | jsPDF + pdf.js                  |
+
+## Author
+
+[rkurnwn.dev](https://robikurniawan.github.io) · [GitHub](https://github.com/robikurniawan/noota)
+
+## License
+
+Private / unpublished unless a license file is added.

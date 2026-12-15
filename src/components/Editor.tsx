@@ -3,6 +3,7 @@ import {
   BlockNoteSchema,
   createCodeBlockSpec,
   defaultBlockSpecs,
+  defaultStyleSpecs,
   filterSuggestionItems,
   type Block,
   type BlockNoteEditor,
@@ -11,13 +12,24 @@ import { codeBlockOptions, syntaxHighlighter } from "@blocknote/code-block";
 import { BlockNoteView } from "@blocknote/mantine";
 import {
   AddBlockButton,
+  BasicTextStyleButton,
+  BlockTypeSelect,
+  ColorStyleButton,
+  CreateLinkButton,
   DragHandleButton,
   DragHandleMenu,
+  FileCaptionButton,
+  FileReplaceButton,
+  FormattingToolbar,
+  FormattingToolbarController,
   getDefaultReactSlashMenuItems,
+  NestBlockButton,
   RemoveBlockItem,
   SideMenu,
   SideMenuController,
   SuggestionMenuController,
+  TextAlignButton,
+  UnnestBlockButton,
   useBlockNoteEditor,
   useComponentsContext,
   useCreateBlockNote,
@@ -31,13 +43,19 @@ import type { UiTheme } from "../lib/theme";
 import { detectCodeLanguage } from "../lib/detectCodeLang";
 import { isImagePath, uploadLocalFile, uploadLocalPath } from "../lib/uploads";
 import { callout } from "./callout";
+import { Font, SetFontStyleButton } from "./fontStyle";
 import { pageLink } from "./pageLink";
+import { tableOfContents } from "./toc";
 import type { Page, PageSummary } from "../lib/api";
 import { displayTitle } from "../lib/pages";
 
 const { codeBlock: _ignoredCodeBlock, ...restDefaults } = defaultBlockSpecs;
 
 const schema = BlockNoteSchema.create({
+  styleSpecs: {
+    ...defaultStyleSpecs,
+    font: Font,
+  },
   blockSpecs: {
     ...restDefaults,
     codeBlock: createCodeBlockSpec({
@@ -46,8 +64,34 @@ const schema = BlockNoteSchema.create({
     }),
     pageLink: pageLink(),
     callout: callout(),
+    tableOfContents: tableOfContents(),
   },
 });
+
+function CustomFormattingToolbar() {
+  return (
+    <FormattingToolbar>
+      <BlockTypeSelect key="blockTypeSelect" />
+      <FileCaptionButton key="fileCaptionButton" />
+      <FileReplaceButton key="replaceFileButton" />
+      <BasicTextStyleButton basicTextStyle="bold" key="boldStyleButton" />
+      <BasicTextStyleButton basicTextStyle="italic" key="italicStyleButton" />
+      <BasicTextStyleButton
+        basicTextStyle="underline"
+        key="underlineStyleButton"
+      />
+      <BasicTextStyleButton basicTextStyle="strike" key="strikeStyleButton" />
+      <SetFontStyleButton key="fontStyleButton" />
+      <TextAlignButton textAlignment="left" key="textAlignLeftButton" />
+      <TextAlignButton textAlignment="center" key="textAlignCenterButton" />
+      <TextAlignButton textAlignment="right" key="textAlignRightButton" />
+      <ColorStyleButton key="colorStyleButton" />
+      <NestBlockButton key="nestBlockButton" />
+      <UnnestBlockButton key="unnestBlockButton" />
+      <CreateLinkButton key="createLinkButton" />
+    </FormattingToolbar>
+  );
+}
 
 type Props = {
   pageId: string;
@@ -382,6 +426,7 @@ export function Editor({
         theme={uiTheme}
         slashMenu={false}
         sideMenu={false}
+        formattingToolbar={false}
         onChange={() => {
           if (!ready.current) return;
           const doc = editor.document as Block[];
@@ -392,6 +437,9 @@ export function Editor({
           }, 450);
         }}
       >
+        <FormattingToolbarController
+          formattingToolbar={CustomFormattingToolbar}
+        />
         <SideMenuController
           sideMenu={(props) => (
             <SideMenu {...props}>
@@ -436,6 +484,21 @@ export function Editor({
               },
             }));
 
+            const tocItem = {
+              title: "Table of Contents",
+              subtext: "Auto list of headings",
+              group: "Other",
+              aliases: ["toc", "contents", "daftar isi", "table of contents"],
+              onItemClick: () => {
+                const current = editor.getTextCursorPosition().block;
+                editor.insertBlocks(
+                  [{ type: "tableOfContents" }] as unknown as Block[],
+                  current,
+                  "after",
+                );
+              },
+            };
+
             const newPageItem = {
               title: "Page",
               subtext: "Create a new sub-page",
@@ -461,7 +524,7 @@ export function Editor({
               }));
 
             return filterSuggestionItems(
-              [...defaults, ...callouts, newPageItem, ...linkItems],
+              [...defaults, ...callouts, tocItem, newPageItem, ...linkItems],
               query,
             );
           }}
