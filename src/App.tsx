@@ -12,6 +12,8 @@ import { ThemeSync } from "./components/ThemeSync";
 import { AiSettingsPanel } from "./components/AiSettingsPanel";
 import { onAiStatus } from "./lib/ai";
 import { TrashPanel } from "./components/TrashPanel";
+import { FileManager } from "./components/FileManager";
+import { FILES_PICK_EVENT, type FilePickRequest } from "./lib/files";
 import { loadUiTheme, saveUiTheme, type UiTheme } from "./lib/theme";
 import {
   clearPageCover,
@@ -94,6 +96,8 @@ export default function App() {
   const [uiTheme, setUiTheme] = useState<UiTheme>(() => loadUiTheme());
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
+  const [filesOpen, setFilesOpen] = useState(false);
+  const [filePick, setFilePick] = useState<FilePickRequest | null>(null);
   const [pdfPrint, setPdfPrint] = useState<PdfPrintSettings>(() =>
     loadPdfPrintSettings(),
   );
@@ -200,6 +204,15 @@ export default function App() {
       await loadIntoMain(() => openHomePage());
     })();
   }, [loadIntoMain]);
+
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      setFilePick((e as CustomEvent<FilePickRequest>).detail);
+      setFilesOpen(true);
+    };
+    window.addEventListener(FILES_PICK_EVENT, onPick);
+    return () => window.removeEventListener(FILES_PICK_EVENT, onPick);
+  }, []);
 
   useEffect(() => {
     let timer = 0;
@@ -634,6 +647,19 @@ export default function App() {
         onOpenPage={(id) => void loadIntoMain(() => openPage(id))}
         onOpenTrash={() => setTrashOpen(true)}
       />
+      <FileManager
+        open={filesOpen}
+        pickMode={!!filePick}
+        onPick={(file) => {
+          filePick?.onPick(file);
+          setFilePick(null);
+          setFilesOpen(false);
+        }}
+        onClose={() => {
+          setFilePick(null);
+          setFilesOpen(false);
+        }}
+      />
       <TrashPanel
         open={trashOpen}
         onClose={() => setTrashOpen(false)}
@@ -681,6 +707,10 @@ export default function App() {
           onCollapse={() => setSidebarModePersist("closed")}
           onOpenSearch={() => setSpotlightOpen(true)}
           onOpenTrash={() => setTrashOpen(true)}
+          onOpenFiles={() => {
+            setFilePick(null);
+            setFilesOpen(true);
+          }}
         />
       ) : null}
       {sidebarMode === "open" ? (

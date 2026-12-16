@@ -26,6 +26,11 @@ Built with **Tauri 2**, **React**, **BlockNote**, and **SQLite**.
 - Block handle to move blocks
 - Spotlight search across pages (`⌘K`-style)
 
+### Files (drive)
+- Sidebar → **Files**: upload anything first (button or drag & drop), search, filter images/documents, rename, edit captions, delete
+- In a note: `/` → **File from Files** inserts the image or file with its name and caption
+- With AI on, uploaded images get an automatic name + caption (needs a vision-capable model); also available per file via **✨ Nama & caption AI**
+
 ### Export & print
 - Export **Markdown**, **HTML**, or **PDF** (A4 / Letter, scale %)
 - PDF footer branding + optional dual-color bottom border

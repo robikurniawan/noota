@@ -42,6 +42,13 @@ import "@blocknote/mantine/style.css";
 import type { UiTheme } from "../lib/theme";
 import { detectCodeLanguage } from "../lib/detectCodeLang";
 import { isImagePath, uploadLocalFile, uploadLocalPath } from "../lib/uploads";
+import {
+  FILES_PICK_EVENT,
+  fileUrl,
+  isImageFile as isLibraryImage,
+  type FileEntry,
+  type FilePickRequest,
+} from "../lib/files";
 import { callout } from "./callout";
 import { Font, SetFontStyleButton } from "./fontStyle";
 import { AiTextButton, buildAiSlashItems } from "./aiActions";
@@ -541,6 +548,37 @@ export function Editor({
                 onItemClick: () => insertPageLink(editor, p),
               }));
 
+            const libraryItem = {
+              title: "File from Files",
+              subtext: "Pilih dari perpustakaan file",
+              group: "Media",
+              aliases: ["file", "files", "image", "gambar", "drive", "upload"],
+              onItemClick: () => {
+                const request: FilePickRequest = {
+                  onPick: (file: FileEntry) => {
+                    const isImg = isLibraryImage(file);
+                    editor.insertBlocks(
+                      [
+                        {
+                          type: isImg ? "image" : "file",
+                          props: {
+                            url: fileUrl(file),
+                            name: file.name,
+                            caption: file.caption,
+                            ...(isImg ? { showPreview: true } : {}),
+                          },
+                        },
+                      ] as never,
+                      referenceBlock(),
+                      "after",
+                    );
+                  },
+                };
+                window.dispatchEvent(
+                  new CustomEvent(FILES_PICK_EVENT, { detail: request }),
+                );
+              },
+            };
             const aiItems = loadAiSettings().enabled
               ? buildAiSlashItems(editor as never, () => "Catatan")
               : [];
@@ -551,6 +589,7 @@ export function Editor({
                 ...callouts,
                 tocItem,
                 newPageItem,
+                libraryItem,
                 ...aiItems,
                 ...linkItems,
               ],

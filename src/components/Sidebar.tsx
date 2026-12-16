@@ -18,6 +18,7 @@ type Props = {
   onCollapse: () => void;
   onOpenSearch: () => void;
   onOpenTrash: () => void;
+  onOpenFiles: () => void;
 };
 
 export function Sidebar({
@@ -32,6 +33,7 @@ export function Sidebar({
   onCollapse,
   onOpenSearch,
   onOpenTrash,
+  onOpenFiles,
 }: Props) {
   const roots = useMemo(() => listRootPages(pages), [pages]);
   const byId = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages]);
@@ -97,6 +99,10 @@ export function Sidebar({
           <button type="button" className="nav-btn" onClick={onNewRoot}>
             <span>+</span>
             <span>New page</span>
+          </button>
+          <button type="button" className="nav-btn" onClick={onOpenFiles}>
+            <span>▤</span>
+            <span>Files</span>
           </button>
         </nav>
       </div>

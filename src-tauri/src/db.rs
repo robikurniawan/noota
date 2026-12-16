@@ -91,6 +91,7 @@ impl DbState {
         )
         .map_err(|e| e.to_string())?;
 
+        crate::files::init_table(&conn)?;
         migrate_columns(&conn)?;
         let _ = conn.execute_batch("DROP TABLE IF EXISTS notes;");
 

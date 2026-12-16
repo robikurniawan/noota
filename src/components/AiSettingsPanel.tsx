@@ -99,6 +99,22 @@ export function AiSettingsPanel({ onBack }: Props) {
         Dengan Ollama, tidak ada yang keluar dari Mac.
       </p>
 
+      <label className="toggle-row">
+        <span>Nama &amp; caption otomatis untuk gambar</span>
+        <input
+          type="checkbox"
+          checked={settings.autoImageMeta}
+          onChange={(e) =>
+            update({ ...settings, autoImageMeta: e.target.checked })
+          }
+        />
+      </label>
+      <p className="ai-note">
+        Gambar yang diunggah ke Files dikirim ke penyedia untuk dibaca. Perlu
+        model yang bisa membaca gambar (vision), mis. grok-4, gpt-4o, Claude,
+        Gemini.
+      </p>
+
       <div className="menu-title">Penyedia</div>
       <div className="ai-fields">
         <label>

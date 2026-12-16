@@ -9,7 +9,8 @@ const SERVICE: &str = "com.yutech.noota.ai";
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct ChatMessage {
     pub role: String,
-    pub content: String,
+    /// Plain string, or an array of parts (text / image_url) for vision.
+    pub content: serde_json::Value,
 }
 
 fn entry(provider: &str) -> Result<keyring::Entry, String> {

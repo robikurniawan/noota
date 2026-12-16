@@ -1,5 +1,6 @@
 mod ai;
 mod db;
+mod files;
 
 use std::fs;
 use std::path::PathBuf;
@@ -232,6 +233,39 @@ async fn ai_chat(
     ai::chat(&provider, &base_url, &model, messages, needs_key).await
 }
 
+#[tauri::command]
+fn files_add(
+    state: State<'_, DbState>,
+    data: Vec<u8>,
+    file_name: String,
+) -> Result<files::FileEntry, String> {
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    files::add_file(&conn, &state.data_dir, &data, &file_name)
+}
+
+#[tauri::command]
+fn files_list(state: State<'_, DbState>) -> Result<Vec<files::FileEntry>, String> {
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    files::list_files(&conn, &state.data_dir)
+}
+
+#[tauri::command]
+fn files_update(
+    state: State<'_, DbState>,
+    id: String,
+    name: String,
+    caption: String,
+) -> Result<files::FileEntry, String> {
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    files::update_file(&conn, &state.data_dir, &id, &name, &caption)
+}
+
+#[tauri::command]
+fn files_delete(state: State<'_, DbState>, id: String) -> Result<(), String> {
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    files::delete_file(&conn, &state.data_dir, &id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -267,6 +301,10 @@ pub fn run() {
             ai_has_key,
             ai_remove_key,
             ai_chat,
+            files_add,
+            files_list,
+            files_update,
+            files_delete,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Noota");

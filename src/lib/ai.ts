@@ -102,6 +102,8 @@ export type AiSettings = {
   /** Per-provider overrides. */
   models: Partial<Record<AiProviderId, string>>;
   baseUrls: Partial<Record<AiProviderId, string>>;
+  /** Name + caption uploaded images automatically (needs a vision model). */
+  autoImageMeta: boolean;
 };
 
 const KEY = "noota.aiSettings";
@@ -113,6 +115,7 @@ const DEFAULTS: AiSettings = {
   provider: "deepseek",
   models: {},
   baseUrls: {},
+  autoImageMeta: true,
 };
 
 export function presetFor(id: AiProviderId): AiProviderPreset {
@@ -132,6 +135,7 @@ export function loadAiSettings(): AiSettings {
       provider,
       models: parsed.models || {},
       baseUrls: parsed.baseUrls || {},
+      autoImageMeta: parsed.autoImageMeta !== false,
     };
   } catch {
     return structuredClone(DEFAULTS);
@@ -170,7 +174,10 @@ export const aiHasKey = (provider: AiProviderId) =>
 export const aiRemoveKey = (provider: AiProviderId) =>
   invoke<void>("ai_remove_key", { provider });
 
-type Message = { role: "system" | "user" | "assistant"; content: string };
+type Message = {
+  role: "system" | "user" | "assistant";
+  content: string | Record<string, unknown>[];
+};
 
 export async function aiChat(messages: Message[]): Promise<string> {
   const settings = loadAiSettings();
@@ -273,4 +280,58 @@ export async function continueWriting(
       content: `Lanjutkan tulisan berikut dengan 1–2 paragraf yang natural, searah dengan isi dan gaya yang ada. Jangan ulang teks yang sudah ada.\n\nJudul: ${title}\n\n${text}`,
     },
   ]);
+}
+
+// ---------------------------------------------------------------- images
+
+async function imageToDataUrl(src: string, maxSide = 896): Promise<string> {
+  const blob = await (await fetch(src)).blob();
+  const bmp = await createImageBitmap(blob);
+  const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bmp.width * k));
+  canvas.height = Math.max(1, Math.round(bmp.height * k));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Gambar tidak bisa diproses.");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.8);
+}
+
+export type ImageMeta = { name: string; caption: string };
+
+/** Ask a vision-capable model for a short file name and caption. */
+export async function describeImage(
+  src: string,
+  currentName?: string,
+): Promise<ImageMeta> {
+  const dataUrl = await imageToDataUrl(src);
+  const raw = await aiChat([
+    {
+      role: "system",
+      content:
+        'Kamu membantu memberi nama dan caption gambar di aplikasi catatan. Balas HANYA JSON: {"name":"...","caption":"..."}. "name": 2–6 kata, huruf kecil, tanpa ekstensi, tanpa karakter khusus selain spasi atau tanda hubung. "caption": satu kalimat singkat yang menjelaskan isi gambar. Gunakan bahasa Indonesia.',
+    },
+    {
+      role: "user",
+      content: [
+        {
+          type: "text",
+          text: `Nama file sekarang: ${currentName || "(tidak ada)"}. Beri nama dan caption yang sesuai isi gambar.`,
+        },
+        { type: "image_url", image_url: { url: dataUrl } },
+      ],
+    },
+  ]);
+  const json = raw.match(/\{[\s\S]*\}/)?.[0];
+  if (!json) throw new Error("AI tidak membalas dalam format yang benar.");
+  const parsed = JSON.parse(json) as Partial<ImageMeta>;
+  const name = String(parsed.name || "")
+    .replace(/[\\/:*?"<>|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const caption = String(parsed.caption || "").trim();
+  if (!name && !caption) throw new Error("AI tidak memberi nama atau caption.");
+  return { name, caption };
 }
