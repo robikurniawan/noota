@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useBlockNoteEditor } from "@blocknote/react";
+import { useBlockNoteEditor, useComponentsContext } from "@blocknote/react";
 import type { Block } from "@blocknote/core";
 import {
   announceAi,
@@ -104,6 +104,7 @@ async function typeBlocks(
 
 /** Toolbar dropdown: rewrite / summarize / translate the selected text. */
 export function AiTextButton() {
+  const Components = useComponentsContext()!;
   const editor = useBlockNoteEditor();
   const settings = useAiSettings();
   const [busy, setBusy] = useState(false);
@@ -141,24 +142,24 @@ export function AiTextButton() {
   }
 
   return (
-    <select
-      className="bn-ai-select"
-      title="AI"
-      value=""
-      disabled={busy}
-      onChange={(e) => {
-        const v = e.target.value as TextAction;
-        e.currentTarget.value = "";
-        if (v) void run(v);
-      }}
-    >
-      <option value="">{busy ? "⏳ AI…" : "✨ AI"}</option>
-      {TEXT_ACTIONS.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.label}
-        </option>
-      ))}
-    </select>
+    <Components.Generic.Menu.Root position="bottom" portalElement={null}>
+      <Components.Generic.Menu.Trigger>
+        <Components.FormattingToolbar.Button
+          className="bn-ai-trigger"
+          mainTooltip="AI"
+          isDisabled={busy}
+        >
+          {busy ? "⏳ AI…" : "✨ AI"}
+        </Components.FormattingToolbar.Button>
+      </Components.Generic.Menu.Trigger>
+      <Components.Generic.Menu.Dropdown className="bn-menu-dropdown">
+        {TEXT_ACTIONS.map((a) => (
+          <Components.Generic.Menu.Item key={a.id} onClick={() => void run(a.id)}>
+            {a.label}
+          </Components.Generic.Menu.Item>
+        ))}
+      </Components.Generic.Menu.Dropdown>
+    </Components.Generic.Menu.Root>
   );
 }
 

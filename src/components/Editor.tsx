@@ -566,7 +566,7 @@ export function Editor({
                             url: fileUrl(file),
                             name: file.name,
                             caption: file.caption,
-                            ...(isImg ? { showPreview: true } : {}),
+                            ...(isImg ? { showPreview: true, previewWidth: 560 } : {}),
                           },
                         },
                       ] as never,

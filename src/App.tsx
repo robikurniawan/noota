@@ -85,8 +85,9 @@ export default function App() {
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [pdfScale, setPdfScale] = useState(() => {
-    const n = Number(localStorage.getItem("noota.pdfScale"));
-    return Number.isFinite(n) ? Math.min(200, Math.max(10, n)) : 100;
+    const raw = localStorage.getItem("noota.pdfScale");
+    const n = raw === null ? 100 : Number(raw);
+    return Number.isFinite(n) && n > 0 ? Math.min(200, Math.max(10, n)) : 100;
   });
   const [recentIds, setRecentIds] = useState<string[]>(() =>
     loadRecentPageIds(),
@@ -336,7 +337,7 @@ export default function App() {
           url: fileUrl(file),
           name: file.name,
           caption: file.caption,
-          ...(image ? { showPreview: true } : {}),
+          ...(image ? { showPreview: true, previewWidth: 560 } : {}),
         },
       };
       const live =

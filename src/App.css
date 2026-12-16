@@ -990,7 +990,7 @@ button.primary {
   color: var(--faint);
 }
 
-.bn-ai-select {
+.bn-ai-trigger {
   max-width: 7.5rem;
   font-size: 0.72rem;
   padding: 0.15rem 0.3rem;
