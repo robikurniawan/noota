@@ -1237,6 +1237,10 @@ button.primary {
 }
 
 .toc-item {
+  display: flex;
+  gap: 0.55rem;
+  width: 100%;
+  align-items: baseline;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -1244,6 +1248,7 @@ button.primary {
   cursor: pointer;
   padding: 0.25rem 0.35rem;
   border-radius: 6px;
+  font: inherit;
   font-size: 0.88rem;
 }
 
@@ -1252,15 +1257,36 @@ button.primary {
   color: var(--primary);
 }
 
+.toc-num {
+  flex: 0 0 auto;
+  min-width: 1.6rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
 .toc-item.level-2 {
-  padding-left: 1rem;
+  padding-left: 1.5rem;
   font-size: 0.84rem;
 }
 
 .toc-item.level-3 {
-  padding-left: 1.7rem;
+  padding-left: 2.6rem;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.toc-flash {
+  animation: toc-flash 1.2s ease-out;
+}
+
+@keyframes toc-flash {
+  0% {
+    background: rgba(124, 72, 238, 0.22);
+  }
+  100% {
+    background: transparent;
+  }
 }
 
 .bn-font-select {
@@ -2489,4 +2515,91 @@ pre.bn-code-block,
 .menu-sep + .menu-title,
 .page-menu > .menu-title:first-child {
   padding-top: 0.3rem;
+}
+
+/* ------------------------------------------------------- Find in page */
+.find-bar {
+  position: fixed;
+  top: 3.4rem;
+  right: 1.4rem;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.45rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+
+.find-bar input {
+  width: 13rem;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.5rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.find-bar button {
+  min-width: 1.7rem;
+  font-size: 0.76rem;
+  padding: 0.25rem 0.4rem;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.find-bar button:hover {
+  color: var(--ink);
+  background: var(--sidebar-hover);
+}
+
+.find-bar button.on {
+  color: #fff;
+  background: #5424d8;
+}
+
+.find-count {
+  min-width: 2.4rem;
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+::highlight(noota-find) {
+  background-color: rgba(255, 213, 79, 0.4);
+  color: inherit;
+}
+
+::highlight(noota-find-current) {
+  background-color: rgba(255, 150, 40, 0.85);
+  color: #111;
+}
+
+.files-detail select {
+  width: 100%;
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.files-detail button.primary {
+  color: #fff;
+  background: #5424d8;
+  border-color: #5424d8;
+}
+
+.files-detail button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }

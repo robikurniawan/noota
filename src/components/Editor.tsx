@@ -52,6 +52,7 @@ import {
 import { callout } from "./callout";
 import { Font, SetFontStyleButton } from "./fontStyle";
 import { AiTextButton, buildAiSlashItems } from "./aiActions";
+import { FindInPage } from "./FindInPage";
 import { loadAiSettings } from "../lib/ai";
 import {
   CROP_EVENT,
@@ -598,6 +599,13 @@ export function Editor({
           }}
         />
       </BlockNoteView>
+      <FindInPage
+        pageId={pageId}
+        onDocChange={(cb) => {
+          const off = editor.onChange(() => cb());
+          return typeof off === "function" ? off : () => undefined;
+        }}
+      />
       {cropReq ? (
         <ImageCropDialog
           request={cropReq}

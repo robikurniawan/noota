@@ -10,12 +10,17 @@ import {
   withExtension,
   type FileEntry,
 } from "../lib/files";
+import type { PageSummary } from "../lib/api";
+import { displayTitle } from "../lib/pages";
 import { announceAi, describeImage, loadAiSettings } from "../lib/ai";
 
 type Props = {
   open: boolean;
   /** When set, clicking a file picks it for the note instead of editing. */
   pickMode: boolean;
+  pages: PageSummary[];
+  activePageId: string | null;
+  onInsertToPage: (pageId: string, file: FileEntry) => Promise<void>;
   onPick: (file: FileEntry) => void;
   onClose: () => void;
 };
@@ -26,7 +31,15 @@ function errText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-export function FileManager({ open, pickMode, onPick, onClose }: Props) {
+export function FileManager({
+  open,
+  pickMode,
+  pages,
+  activePageId,
+  onInsertToPage,
+  onPick,
+  onClose,
+}: Props) {
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
@@ -38,6 +51,8 @@ export function FileManager({ open, pickMode, onPick, onClose }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [targetPage, setTargetPage] = useState("");
+  const [inserting, setInserting] = useState(false);
 
   const refresh = useCallback(async () => {
     setFiles(await listFiles());
@@ -57,6 +72,31 @@ export function FileManager({ open, pickMode, onPick, onClose }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    setTargetPage((cur) =>
+      cur && pages.some((p) => p.id === cur) ? cur : activePageId || pages[0]?.id || "",
+    );
+  }, [open, activePageId, pages]);
+
+  async function insertSelected() {
+    if (!selected || !targetPage) return;
+    setInserting(true);
+    try {
+      await onInsertToPage(targetPage, selected);
+      const title = pages.find((p) => p.id === targetPage)?.title;
+      setMessage("");
+      announceAi({
+        kind: "saved",
+        text: `Ditambahkan ke "${displayTitle(title || "")}"`,
+      });
+    } catch (err) {
+      setMessage(errText(err));
+    } finally {
+      setInserting(false);
+    }
+  }
 
   const selected = files.find((f) => f.id === selectedId) || null;
 
@@ -359,7 +399,29 @@ export function FileManager({ open, pickMode, onPick, onClose }: Props) {
                 <br />
                 {new Date(selected.created_at).toLocaleString()}
               </div>
+              <label>
+                Tambahkan ke halaman
+                <select
+                  value={targetPage}
+                  onChange={(e) => setTargetPage(e.target.value)}
+                >
+                  {pages.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.icon} {displayTitle(p.title)}
+                      {p.id === activePageId ? " (halaman ini)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="file-actions">
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={!targetPage || inserting}
+                  onClick={() => void insertSelected()}
+                >
+                  {inserting ? "Menambahkan…" : "＋ Tambahkan ke halaman"}
+                </button>
                 {aiOn && isImageFile(selected) ? (
                   <button
                     type="button"

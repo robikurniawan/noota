@@ -13,7 +13,13 @@ import { AiSettingsPanel } from "./components/AiSettingsPanel";
 import { onAiStatus } from "./lib/ai";
 import { TrashPanel } from "./components/TrashPanel";
 import { FileManager } from "./components/FileManager";
-import { FILES_PICK_EVENT, type FilePickRequest } from "./lib/files";
+import {
+  FILES_PICK_EVENT,
+  fileUrl,
+  isImageFile,
+  type FileEntry,
+  type FilePickRequest,
+} from "./lib/files";
 import { loadUiTheme, saveUiTheme, type UiTheme } from "./lib/theme";
 import {
   clearPageCover,
@@ -319,6 +325,54 @@ export default function App() {
       setStatus({ kind: "saved", text: announce });
     },
     [page, refreshPages, upsertTab],
+  );
+
+  const insertFileIntoPage = useCallback(
+    async (pageId: string, file: FileEntry) => {
+      const image = isImageFile(file);
+      const block = {
+        type: image ? "image" : "file",
+        props: {
+          url: fileUrl(file),
+          name: file.name,
+          caption: file.caption,
+          ...(image ? { showPreview: true } : {}),
+        },
+      };
+      const live =
+        page?.id === pageId
+          ? editorRef.current
+          : peekPage?.id === pageId
+            ? peekEditorRef.current
+            : null;
+      if (live) {
+        const doc = live.document as Block[];
+        live.insertBlocks([block] as never, doc[doc.length - 1], "after");
+        return;
+      }
+      const target = await openPage(pageId);
+      let blocks: unknown[] = [];
+      try {
+        const parsed = JSON.parse(target.content_json);
+        if (Array.isArray(parsed)) blocks = parsed;
+      } catch {
+        // start fresh
+      }
+      const content_json = JSON.stringify([...blocks, block]);
+      await upsertPage({
+        id: target.id,
+        title: target.title,
+        icon: target.icon,
+        cover: target.cover,
+        coverPositionY: target.cover_position_y ?? 50,
+        fullWidth: true,
+        fontStyle: target.font_style,
+        contentJson: content_json,
+        linkedPageIds: extractLinkedPageIds(content_json),
+      });
+      await refreshPages();
+    },
+    [page?.id, peekPage?.id, refreshPages],
   );
 
   const scheduleContentSave = useCallback(
@@ -649,6 +703,9 @@ export default function App() {
       />
       <FileManager
         open={filesOpen}
+        pages={pages}
+        activePageId={page?.id ?? null}
+        onInsertToPage={insertFileIntoPage}
         pickMode={!!filePick}
         onPick={(file) => {
           filePick?.onPick(file);
