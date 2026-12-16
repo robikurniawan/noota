@@ -55,10 +55,10 @@ fn friendly_error(status: u16, body: &str) -> String {
         })
         .unwrap_or_else(|| body.chars().take(200).collect());
     match status {
-        401 | 403 => format!("API key ditolak ({status}). Cek key dan penyedia. {detail}"),
-        404 => format!("Alamat atau model tidak ditemukan (404). {detail}"),
-        429 => format!("Terlalu banyak permintaan atau kuota habis (429). {detail}"),
-        _ => format!("Penyedia membalas error {status}. {detail}"),
+        401 | 403 => format!("API key rejected ({status}). Check the key and provider. {detail}"),
+        404 => format!("Server URL or model not found (404). {detail}"),
+        429 => format!("Too many requests or quota exceeded (429). {detail}"),
+        _ => format!("The provider returned error {status}. {detail}"),
     }
 }
 
@@ -72,11 +72,11 @@ pub async fn chat(
 ) -> Result<String, String> {
     let key = read_key(provider);
     if needs_key && key.is_none() {
-        return Err("API key belum disimpan untuk penyedia ini.".into());
+        return Err("No API key saved for this provider.".into());
     }
     let base = base_url.trim().trim_end_matches('/');
     if base.is_empty() {
-        return Err("Alamat server kosong.".into());
+        return Err("Server URL is empty.".into());
     }
     let url = format!("{base}/chat/completions");
 
@@ -97,9 +97,9 @@ pub async fn chat(
 
     let res = req.send().await.map_err(|e| {
         if e.is_connect() {
-            "Tidak bisa terhubung ke server. Cek alamat dan koneksi.".to_string()
+            "Could not reach the server. Check the URL and your connection.".to_string()
         } else if e.is_timeout() {
-            "Server terlalu lama membalas.".to_string()
+            "The server took too long to reply.".to_string()
         } else {
             e.to_string()
         }
@@ -112,11 +112,11 @@ pub async fn chat(
     }
 
     let value: serde_json::Value =
-        serde_json::from_str(&body).map_err(|_| "Balasan penyedia tidak bisa dibaca.".to_string())?;
+        serde_json::from_str(&body).map_err(|_| "Could not read the provider reply.".to_string())?;
     value
         .pointer("/choices/0/message/content")
         .and_then(|c| c.as_str())
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
-        .ok_or_else(|| "Penyedia tidak mengirim jawaban.".to_string())
+        .ok_or_else(|| "The provider sent no answer.".to_string())
 }

@@ -95,7 +95,7 @@ export function ImageCropDialog({
         const bmp = await createImageBitmap(blob);
         if (alive) setBitmap(bmp);
       } catch {
-        if (alive) setError("Gambar tidak bisa dibuka untuk di-crop.");
+        if (alive) setError("This image cannot be opened for cropping.");
       }
     })();
     return () => {
@@ -198,7 +198,7 @@ export function ImageCropDialog({
       if (!blob) throw new Error("blob");
       await onApply(blob, mime);
     } catch {
-      setError("Gagal menyimpan hasil crop.");
+      setError("Could not save the cropped image.");
       setBusy(false);
     }
   }
@@ -230,7 +230,7 @@ export function ImageCropDialog({
           {error ? (
             <p className="crop-error">{error}</p>
           ) : !bitmap ? (
-            <p className="crop-loading">Memuat…</p>
+            <p className="crop-loading">Loading…</p>
           ) : (
             <div
               className="crop-stage"
@@ -286,7 +286,7 @@ export function ImageCropDialog({
             disabled={!bitmap || busy}
             onClick={() => void apply()}
           >
-            {busy ? "Menyimpan…" : "Apply crop"}
+            {busy ? "Saving…" : "Apply crop"}
           </button>
         </div>
       </div>

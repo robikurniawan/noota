@@ -551,7 +551,7 @@ export function Editor({
 
             const libraryItem = {
               title: "File from Files",
-              subtext: "Pilih dari perpustakaan file",
+              subtext: "Pick from your file library",
               group: "Media",
               aliases: ["file", "files", "image", "gambar", "drive", "upload"],
               onItemClick: () => {
@@ -581,7 +581,7 @@ export function Editor({
               },
             };
             const aiItems = loadAiSettings().enabled
-              ? buildAiSlashItems(editor as never, () => "Catatan")
+              ? buildAiSlashItems(editor as never, () => "Untitled")
               : [];
 
             return filterSuggestionItems(

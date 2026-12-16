@@ -200,7 +200,7 @@ pub fn update_file(
 ) -> Result<FileEntry, String> {
     let name = name.trim();
     if name.is_empty() {
-        return Err("Nama file tidak boleh kosong.".into());
+        return Err("File name cannot be empty.".into());
     }
     conn.execute(
         "UPDATE files SET name = ?2, caption = ?3 WHERE id = ?1",

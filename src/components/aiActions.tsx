@@ -113,11 +113,11 @@ export function AiTextButton() {
   async function run(action: TextAction) {
     const selected = editor.getSelectedText().trim();
     if (!selected) {
-      announceAi({ kind: "error", text: "Pilih teks dulu." });
+      announceAi({ kind: "error", text: "Select some text first." });
       return;
     }
     setBusy(true);
-    announceAi({ kind: "saving", text: "AI bekerja…" });
+    announceAi({ kind: "saving", text: "AI is working…" });
     try {
       const result = await runTextAction(action, selected);
       const ed = editor as unknown as TypeEditor;
@@ -132,7 +132,7 @@ export function AiTextButton() {
         await sleep(18);
         await typeText(ed, flat.slice(size));
       }
-      announceAi({ kind: "saved", text: "Selesai oleh AI" });
+      announceAi({ kind: "saved", text: "Done" });
     } catch (err) {
       announceAi({ kind: "error", text: errText(err) });
     } finally {
@@ -169,10 +169,10 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
   async function summarizeHere() {
     const text = pageText(editor);
     if (!text) {
-      announceAi({ kind: "error", text: "Halaman masih kosong." });
+      announceAi({ kind: "error", text: "This page is empty." });
       return;
     }
-    announceAi({ kind: "saving", text: "AI meringkas…" });
+    announceAi({ kind: "saving", text: "AI is summarizing…" });
     try {
       const result = await summarizePage(getTitle(), text);
       await typeBlocks(
@@ -184,10 +184,10 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
         {
           type: "callout",
           props: { tone: "info" },
-          content: "Ringkasan (AI)",
+          content: "Summary (AI)",
         } as unknown as Block,
       );
-      announceAi({ kind: "saved", text: "Ringkasan ditambahkan" });
+      announceAi({ kind: "saved", text: "Summary added" });
     } catch (err) {
       announceAi({ kind: "error", text: errText(err) });
     }
@@ -196,10 +196,10 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
   async function continueHere() {
     const text = pageText(editor);
     if (!text) {
-      announceAi({ kind: "error", text: "Tulis sedikit dulu agar AI punya konteks." });
+      announceAi({ kind: "error", text: "Write a little first so the AI has context." });
       return;
     }
-    announceAi({ kind: "saving", text: "AI menulis…" });
+    announceAi({ kind: "saving", text: "AI is writing…" });
     try {
       const result = await continueWriting(getTitle(), text);
       await typeBlocks(
@@ -209,7 +209,7 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
         editor.document[editor.document.length - 1],
         "after",
       );
-      announceAi({ kind: "saved", text: "Tulisan dilanjutkan" });
+      announceAi({ kind: "saved", text: "Continued writing" });
     } catch (err) {
       announceAi({ kind: "error", text: errText(err) });
     }
@@ -217,17 +217,17 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
 
   return [
     {
-      title: "AI · Ringkas halaman",
-      subtext: "Poin ringkasan di atas halaman",
+      title: "AI · Summarize page",
+      subtext: "Add summary bullets at the top",
       group: "AI",
-      aliases: ["ai", "ringkas", "summary", "summarize"],
+      aliases: ["ai", "summary", "summarize", "ringkas"],
       onItemClick: () => void summarizeHere(),
     },
     {
-      title: "AI · Lanjutkan menulis",
-      subtext: "Tambah paragraf di akhir halaman",
+      title: "AI · Continue writing",
+      subtext: "Add paragraphs at the end",
       group: "AI",
-      aliases: ["ai", "lanjut", "continue", "write"],
+      aliases: ["ai", "continue", "write", "lanjut"],
       onItemClick: () => void continueHere(),
     },
   ];

@@ -81,15 +81,15 @@ export const AI_PROVIDERS: AiProviderPreset[] = [
   },
   {
     id: "ollama",
-    label: "Ollama (di Mac)",
+    label: "Ollama (on this Mac)",
     baseUrl: "http://localhost:11434/v1",
     model: "llama3.2",
     needsKey: false,
-    keyHint: "Tanpa key. Jalankan Ollama lebih dulu.",
+    keyHint: "No key needed. Start Ollama first.",
   },
   {
     id: "custom",
-    label: "Lainnya (kompatibel OpenAI)",
+    label: "Other (OpenAI-compatible)",
     baseUrl: "",
     model: "",
     needsKey: true,
@@ -181,9 +181,9 @@ type Message = {
 
 export async function aiChat(messages: Message[]): Promise<string> {
   const settings = loadAiSettings();
-  if (!settings.enabled) throw new Error("AI belum diaktifkan (⋯ → AI).");
+  if (!settings.enabled) throw new Error("AI is off (⋯ → AI assistant).");
   const cfg = resolveConfig(settings);
-  if (!cfg.model) throw new Error("Nama model masih kosong (⋯ → AI).");
+  if (!cfg.model) throw new Error("Model name is empty (⋯ → AI assistant).");
   return invoke<string>("ai_chat", {
     provider: cfg.provider,
     baseUrl: cfg.baseUrl,
@@ -227,27 +227,27 @@ export type TextAction =
   | "summarize";
 
 export const TEXT_ACTIONS: { id: TextAction; label: string }[] = [
-  { id: "fix", label: "Perbaiki tulisan" },
-  { id: "shorter", label: "Lebih singkat" },
-  { id: "formal", label: "Lebih formal" },
-  { id: "friendly", label: "Lebih santai" },
-  { id: "summarize", label: "Ringkas" },
-  { id: "to-en", label: "Terjemahkan ke Inggris" },
-  { id: "to-id", label: "Terjemahkan ke Indonesia" },
+  { id: "fix", label: "Fix writing" },
+  { id: "shorter", label: "Make shorter" },
+  { id: "formal", label: "More formal" },
+  { id: "friendly", label: "More casual" },
+  { id: "summarize", label: "Summarize" },
+  { id: "to-en", label: "Translate to English" },
+  { id: "to-id", label: "Translate to Indonesian" },
 ];
 
 const ACTION_PROMPT: Record<TextAction, string> = {
-  fix: "Perbaiki ejaan, tata bahasa, dan kejelasan teks berikut. Pertahankan bahasa dan maknanya.",
-  shorter: "Buat teks berikut lebih singkat tanpa menghilangkan poin penting. Pertahankan bahasanya.",
-  formal: "Tulis ulang teks berikut dengan gaya lebih formal. Pertahankan bahasa dan maknanya.",
-  friendly: "Tulis ulang teks berikut dengan gaya lebih santai dan ramah. Pertahankan bahasa dan maknanya.",
-  summarize: "Ringkas teks berikut menjadi poin-poin singkat. Pertahankan bahasanya.",
-  "to-en": "Terjemahkan teks berikut ke bahasa Inggris.",
-  "to-id": "Terjemahkan teks berikut ke bahasa Indonesia.",
+  fix: "Fix spelling, grammar and clarity of the following text. Keep its language and meaning.",
+  shorter: "Make the following text shorter without losing key points. Keep its language.",
+  formal: "Rewrite the following text in a more formal tone. Keep its language and meaning.",
+  friendly: "Rewrite the following text in a more casual, friendly tone. Keep its language and meaning.",
+  summarize: "Summarize the following text as short bullet points. Keep its language.",
+  "to-en": "Translate the following text to English.",
+  "to-id": "Translate the following text to Indonesian.",
 };
 
 const SYSTEM =
-  "Kamu asisten menulis di aplikasi catatan. Balas HANYA dengan hasil akhir teks, tanpa pembuka, penjelasan, atau tanda kutip pembungkus.";
+  "You are a writing assistant inside a notes app. Reply ONLY with the final text: no preamble, no explanation, no wrapping quotes.";
 
 export async function runTextAction(
   action: TextAction,
@@ -264,7 +264,7 @@ export async function summarizePage(title: string, text: string): Promise<string
     { role: "system", content: SYSTEM },
     {
       role: "user",
-      content: `Ringkas halaman catatan berikut dalam 3–6 poin singkat (gunakan "- " di awal tiap poin). Pertahankan bahasa aslinya.\n\nJudul: ${title}\n\n${text}`,
+      content: `Summarize the following note page in 3–6 short bullet points (start each with "- "). Keep its original language.\n\nTitle: ${title}\n\n${text}`,
     },
   ]);
 }
@@ -277,7 +277,7 @@ export async function continueWriting(
     { role: "system", content: SYSTEM },
     {
       role: "user",
-      content: `Lanjutkan tulisan berikut dengan 1–2 paragraf yang natural, searah dengan isi dan gaya yang ada. Jangan ulang teks yang sudah ada.\n\nJudul: ${title}\n\n${text}`,
+      content: `Continue the following note with 1–2 natural paragraphs that match its content and style. Do not repeat existing text.\n\nTitle: ${title}\n\n${text}`,
     },
   ]);
 }
@@ -292,7 +292,7 @@ async function imageToDataUrl(src: string, maxSide = 896): Promise<string> {
   canvas.width = Math.max(1, Math.round(bmp.width * k));
   canvas.height = Math.max(1, Math.round(bmp.height * k));
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Gambar tidak bisa diproses.");
+  if (!ctx) throw new Error("Could not process the image.");
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
@@ -311,27 +311,27 @@ export async function describeImage(
     {
       role: "system",
       content:
-        'Kamu membantu memberi nama dan caption gambar di aplikasi catatan. Balas HANYA JSON: {"name":"...","caption":"..."}. "name": 2–6 kata, huruf kecil, tanpa ekstensi, tanpa karakter khusus selain spasi atau tanda hubung. "caption": satu kalimat singkat yang menjelaskan isi gambar. Gunakan bahasa Indonesia.',
+        'You name and caption images inside a notes app. Reply ONLY with JSON: {"name":"...","caption":"..."}. "name": 2–6 lowercase words, no extension, no special characters except spaces or hyphens. "caption": one short sentence describing the image. Use English.',
     },
     {
       role: "user",
       content: [
         {
           type: "text",
-          text: `Nama file sekarang: ${currentName || "(tidak ada)"}. Beri nama dan caption yang sesuai isi gambar.`,
+          text: `Current file name: ${currentName || "(none)"}. Give a name and caption that match the image.`,
         },
         { type: "image_url", image_url: { url: dataUrl } },
       ],
     },
   ]);
   const json = raw.match(/\{[\s\S]*\}/)?.[0];
-  if (!json) throw new Error("AI tidak membalas dalam format yang benar.");
+  if (!json) throw new Error("The AI did not reply in the expected format.");
   const parsed = JSON.parse(json) as Partial<ImageMeta>;
   const name = String(parsed.name || "")
     .replace(/[\\/:*?"<>|]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   const caption = String(parsed.caption || "").trim();
-  if (!name && !caption) throw new Error("AI tidak memberi nama atau caption.");
+  if (!name && !caption) throw new Error("The AI returned no name or caption.");
   return { name, caption };
 }

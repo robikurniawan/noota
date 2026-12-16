@@ -89,7 +89,7 @@ export function FileManager({
       setMessage("");
       announceAi({
         kind: "saved",
-        text: `Ditambahkan ke "${displayTitle(title || "")}"`,
+        text: `Added to "${displayTitle(title || "")}"`,
       });
     } catch (err) {
       setMessage(errText(err));
@@ -132,7 +132,7 @@ export function FileManager({
 
   async function aiLabel(entry: FileEntry, manual = false) {
     setBusy(entry.id, true);
-    if (manual) announceAi({ kind: "saving", text: "AI membaca gambar…" });
+    if (manual) announceAi({ kind: "saving", text: "AI is reading the image…" });
     try {
       const meta = await describeImage(fileUrl(entry), entry.name);
       const name = meta.name ? withExtension(meta.name, entry.name) : entry.name;
@@ -142,7 +142,7 @@ export function FileManager({
         meta.caption || entry.caption,
       );
       patch(updated);
-      if (manual) announceAi({ kind: "saved", text: "Nama & caption diperbarui" });
+      if (manual) announceAi({ kind: "saved", text: "Name & caption updated" });
     } catch (err) {
       announceAi({
         kind: "error",
@@ -164,7 +164,7 @@ export function FileManager({
         added.push(entry);
         setFiles((cur) => [entry, ...cur]);
       } catch (err) {
-        setMessage(`Gagal mengunggah ${file.name}: ${errText(err)}`);
+        setMessage(`Could not upload ${file.name}: ${errText(err)}`);
       } finally {
         setUploading((n) => n - 1);
       }
@@ -195,7 +195,7 @@ export function FileManager({
   async function remove(entry: FileEntry) {
     if (
       !window.confirm(
-        `Hapus "${entry.name}"? Catatan yang memakai file ini akan kehilangan gambarnya.`,
+        `Delete "${entry.name}"? Pages that use this file will lose it.`,
       )
     ) {
       return;
@@ -241,11 +241,11 @@ export function FileManager({
       >
         <div className="files-top">
           <div>
-            <h3>{pickMode ? "Pilih file untuk catatan" : "Files"}</h3>
+            <h3>{pickMode ? "Choose a file for this page" : "Files"}</h3>
             <p className="files-sub">
               {pickMode
-                ? "Klik file untuk menyisipkannya ke halaman."
-                : "Unggah dulu di sini, lalu pakai di catatan lewat / → File dari Files."}
+                ? "Click a file to insert it into the page."
+                : "Upload once here, then use files in any page via / → File from Files."}
             </p>
           </div>
           <button type="button" className="layout-btn" onClick={onClose}>
@@ -257,9 +257,9 @@ export function FileManager({
           <div className="files-tabs">
             {(
               [
-                ["all", "Semua"],
-                ["images", "Gambar"],
-                ["docs", "Dokumen"],
+                ["all", "All"],
+                ["images", "Images"],
+                ["docs", "Documents"],
               ] as [Filter, string][]
             ).map(([id, label]) => (
               <button
@@ -275,7 +275,7 @@ export function FileManager({
           <input
             className="files-search"
             type="search"
-            placeholder="Cari nama atau caption…"
+            placeholder="Search name or caption…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -305,12 +305,12 @@ export function FileManager({
             {visible.length === 0 && !uploading ? (
               <div className="files-empty">
                 <strong>
-                  {files.length ? "Tidak ada hasil" : "Belum ada file"}
+                  {files.length ? "No results" : "No files yet"}
                 </strong>
                 <span>
                   {files.length
-                    ? "Coba kata kunci atau filter lain."
-                    : "Seret file ke sini atau klik Upload."}
+                    ? "Try another keyword or filter."
+                    : "Drop files here or click Upload."}
                 </span>
               </div>
             ) : (
@@ -318,7 +318,7 @@ export function FileManager({
                 {uploading > 0 ? (
                   <div className="file-card file-card-loading">
                     <span className="ai-spinner" />
-                    <small>Mengunggah {uploading}…</small>
+                    <small>Uploading {uploading}…</small>
                   </div>
                 ) : null}
                 {visible.map((f) => (
@@ -374,7 +374,7 @@ export function FileManager({
                 )}
               </div>
               <label>
-                Nama
+                Name
                 <input
                   type="text"
                   value={nameDraft}
@@ -400,7 +400,7 @@ export function FileManager({
                 {new Date(selected.created_at).toLocaleString()}
               </div>
               <label>
-                Tambahkan ke halaman
+                Add to page
                 <select
                   value={targetPage}
                   onChange={(e) => setTargetPage(e.target.value)}
@@ -408,7 +408,7 @@ export function FileManager({
                   {pages.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.icon} {displayTitle(p.title)}
-                      {p.id === activePageId ? " (halaman ini)" : ""}
+                      {p.id === activePageId ? " (this page)" : ""}
                     </option>
                   ))}
                 </select>
@@ -420,7 +420,7 @@ export function FileManager({
                   disabled={!targetPage || inserting}
                   onClick={() => void insertSelected()}
                 >
-                  {inserting ? "Menambahkan…" : "＋ Tambahkan ke halaman"}
+                  {inserting ? "Adding…" : "＋ Add to page"}
                 </button>
                 {aiOn && isImageFile(selected) ? (
                   <button
@@ -428,7 +428,7 @@ export function FileManager({
                     disabled={busyIds.has(selected.id)}
                     onClick={() => void aiLabel(selected, true)}
                   >
-                    ✨ Nama &amp; caption AI
+                    ✨ AI name &amp; caption
                   </button>
                 ) : null}
                 <button
@@ -436,7 +436,7 @@ export function FileManager({
                   className="danger"
                   onClick={() => void remove(selected)}
                 >
-                  Hapus
+                  Delete
                 </button>
               </div>
             </aside>

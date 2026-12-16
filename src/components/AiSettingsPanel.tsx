@@ -51,7 +51,7 @@ export function AiSettingsPanel({ onBack }: Props) {
       await aiSaveKey(settings.provider, keyDraft);
       setKeyDraft("");
       setHasKey(true);
-      setTest({ kind: "ok", text: "Key tersimpan di Keychain." });
+      setTest({ kind: "ok", text: "Key saved to Keychain." });
     } catch (err) {
       setTest({
         kind: "error",
@@ -67,10 +67,10 @@ export function AiSettingsPanel({ onBack }: Props) {
   }
 
   async function runTest() {
-    setTest({ kind: "busy", text: "Menguji…" });
+    setTest({ kind: "busy", text: "Testing…" });
     try {
       await aiTest(settings);
-      setTest({ kind: "ok", text: "Berhasil terhubung." });
+      setTest({ kind: "ok", text: "Connected." });
     } catch (err) {
       setTest({
         kind: "error",
@@ -86,7 +86,7 @@ export function AiSettingsPanel({ onBack }: Props) {
       </button>
 
       <label className="toggle-row">
-        <span>Aktifkan AI</span>
+        <span>Enable AI</span>
         <input
           type="checkbox"
           checked={settings.enabled}
@@ -94,13 +94,13 @@ export function AiSettingsPanel({ onBack }: Props) {
         />
       </label>
       <p className="ai-note">
-        Mati secara default. Saat dipakai, hanya teks yang kamu pilih (atau
-        halaman yang kamu minta diringkas) dikirim ke penyedia di bawah.
-        Dengan Ollama, tidak ada yang keluar dari Mac.
+        Off by default. When used, only the text you select (or the page you
+        ask to summarize) is sent to the provider below. With Ollama nothing
+        leaves your Mac.
       </p>
 
       <label className="toggle-row">
-        <span>Nama &amp; caption otomatis untuk gambar</span>
+        <span>Auto name &amp; caption for images</span>
         <input
           type="checkbox"
           checked={settings.autoImageMeta}
@@ -110,15 +110,14 @@ export function AiSettingsPanel({ onBack }: Props) {
         />
       </label>
       <p className="ai-note">
-        Gambar yang diunggah ke Files dikirim ke penyedia untuk dibaca. Perlu
-        model yang bisa membaca gambar (vision), mis. grok-4, gpt-4o, Claude,
-        Gemini.
+        Images uploaded to Files are sent to the provider to be read. Needs a
+        vision-capable model, e.g. grok-4, gpt-4o, Claude or Gemini.
       </p>
 
-      <div className="menu-title">Penyedia</div>
+      <div className="menu-title">Provider</div>
       <div className="ai-fields">
         <label>
-          Sumber AI
+          AI source
           <select
             value={settings.provider}
             onChange={(e) =>
@@ -135,13 +134,13 @@ export function AiSettingsPanel({ onBack }: Props) {
 
         {preset.needsKey ? (
           <label>
-            API key {hasKey ? "· tersimpan" : ""}
+            API key {hasKey ? "· saved" : ""}
             <div className="ai-key-row">
               <input
                 type="password"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={hasKey ? "••••••••  (ganti key)" : "Tempel API key"}
+                placeholder={hasKey ? "••••••••  (replace key)" : "Paste API key"}
                 value={keyDraft}
                 onChange={(e) => setKeyDraft(e.target.value)}
               />
@@ -150,7 +149,7 @@ export function AiSettingsPanel({ onBack }: Props) {
                 disabled={!keyDraft.trim()}
                 onClick={() => void saveKey()}
               >
-                Simpan
+                Save
               </button>
             </div>
             {preset.keyHint ? (
@@ -162,7 +161,7 @@ export function AiSettingsPanel({ onBack }: Props) {
                 className="ai-link"
                 onClick={() => void removeKey()}
               >
-                Hapus key
+                Remove key
               </button>
             ) : null}
           </label>
@@ -186,7 +185,7 @@ export function AiSettingsPanel({ onBack }: Props) {
         </label>
 
         <label>
-          Alamat server
+          Server URL
           <input
             type="text"
             spellCheck={false}
@@ -213,7 +212,7 @@ export function AiSettingsPanel({ onBack }: Props) {
             (preset.needsKey && !hasKey)
           }
         >
-          Tes koneksi
+          Test connection
         </button>
         {test.text ? (
           <span className={`ai-test ai-test-${test.kind}`}>{test.text}</span>
