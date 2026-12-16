@@ -67,6 +67,10 @@ export default function App() {
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [dataDir, setDataDir] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle", text: "Ready" });
+  const [aiChip, setAiChip] = useState<{
+    kind: "saving" | "saved" | "error";
+    text: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [bootError, setBootError] = useState<string | null>(null);
   const [menuPanel, setMenuPanel] = useState<MenuPanel>(null);
@@ -197,19 +201,30 @@ export default function App() {
     })();
   }, [loadIntoMain]);
 
-  useEffect(
-    () =>
-      onAiStatus((s) => {
-        setStatus({ kind: s.kind, text: s.text });
-        if (s.kind === "saved") {
-          window.setTimeout(
-            () => setStatus((cur) => (cur.text === s.text ? { kind: "idle", text: "Ready" } : cur)),
-            3000,
-          );
-        }
-      }),
-    [],
-  );
+  useEffect(() => {
+    let timer = 0;
+    const off = onAiStatus((s) => {
+      window.clearTimeout(timer);
+      setAiChip(s);
+      setStatus({
+        kind: s.kind === "saving" ? "saving" : s.kind,
+        text: s.text,
+      });
+      if (s.kind !== "saving") {
+        timer = window.setTimeout(
+          () => {
+            setAiChip(null);
+            setStatus({ kind: "idle", text: "Ready" });
+          },
+          s.kind === "error" ? 6000 : 2200,
+        );
+      }
+    });
+    return () => {
+      window.clearTimeout(timer);
+      off();
+    };
+  }, []);
 
   useEffect(() => {
     const onOpen = (event: Event) => {
@@ -641,6 +656,18 @@ export default function App() {
         </div>
       ) : null}
       <ThemeSync theme={uiTheme} />
+      {aiChip ? (
+        <div className={`ai-chip ai-chip-${aiChip.kind}`} role="status">
+          {aiChip.kind === "saving" ? (
+            <span className="ai-spinner" aria-hidden />
+          ) : aiChip.kind === "saved" ? (
+            <span aria-hidden>✓</span>
+          ) : (
+            <span aria-hidden>!</span>
+          )}
+          <span>{aiChip.text}</span>
+        </div>
+      ) : null}
       {sidebarMode !== "closed" ? (
         <Sidebar
           pages={pages}

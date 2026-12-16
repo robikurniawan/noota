@@ -41,15 +41,65 @@ export function pageText(editor: { document: Block[] }): string {
   return flattenDoc(editor.document).join("\n");
 }
 
-function linesToBlocks(text: string, bullets: boolean) {
+function toLines(text: string): string[] {
   return text
     .split(/\n+/)
     .map((l) => l.replace(/^\s*[-*•]\s+/, "").trim())
-    .filter(Boolean)
-    .map((line) => ({
-      type: bullets ? "bulletListItem" : "paragraph",
-      content: line,
-    })) as unknown as Block[];
+    .filter(Boolean);
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+type TypeEditor = {
+  insertInlineContent: (
+    content: string,
+    opts?: { updateSelection?: boolean },
+  ) => void;
+  insertBlocks: (
+    blocks: Block[],
+    ref: Block,
+    placement: "before" | "after",
+  ) => Block[];
+  setTextCursorPosition: (block: Block, placement?: "start" | "end") => void;
+};
+
+/** Types `text` at the cursor a few characters at a time. */
+async function typeText(editor: TypeEditor, text: string) {
+  const size = Math.max(2, Math.ceil(text.length / 160));
+  for (let i = 0; i < text.length; i += size) {
+    editor.insertInlineContent(text.slice(i, i + size), {
+      updateSelection: true,
+    });
+    await sleep(18);
+  }
+}
+
+/** Adds one block per line after/before `ref`, typing each in. */
+async function typeBlocks(
+  editor: TypeEditor,
+  lines: string[],
+  type: "bulletListItem" | "paragraph",
+  ref: Block,
+  placement: "before" | "after",
+  lead?: Block,
+) {
+  let anchor = ref;
+  let where = placement;
+  if (lead) {
+    anchor = editor.insertBlocks([lead], anchor, where)[0];
+    where = "after";
+  }
+  for (const line of lines) {
+    const [block] = editor.insertBlocks(
+      [{ type, content: "" } as unknown as Block],
+      anchor,
+      where,
+    );
+    editor.setTextCursorPosition(block, "end");
+    await typeText(editor, line);
+    anchor = block;
+    where = "after";
+  }
 }
 
 /** Toolbar dropdown: rewrite / summarize / translate the selected text. */
@@ -70,11 +120,17 @@ export function AiTextButton() {
     announceAi({ kind: "saving", text: "AI bekerja…" });
     try {
       const result = await runTextAction(action, selected);
+      const ed = editor as unknown as TypeEditor;
       if (action === "summarize") {
         const ref = editor.getTextCursorPosition().block;
-        editor.insertBlocks(linesToBlocks(result, true), ref, "after");
+        await typeBlocks(ed, toLines(result), "bulletListItem", ref, "after");
       } else {
-        editor.insertInlineContent(result.replace(/\s*\n+\s*/g, " "));
+        const flat = result.replace(/\s*\n+\s*/g, " ").trim();
+        const size = Math.max(2, Math.ceil(flat.length / 160));
+        // First chunk replaces the selection, the rest follow the cursor.
+        ed.insertInlineContent(flat.slice(0, size), { updateSelection: true });
+        await sleep(18);
+        await typeText(ed, flat.slice(size));
       }
       announceAi({ kind: "saved", text: "Selesai oleh AI" });
     } catch (err) {
@@ -96,7 +152,7 @@ export function AiTextButton() {
         if (v) void run(v);
       }}
     >
-      <option value="">{busy ? "AI…" : "✨ AI"}</option>
+      <option value="">{busy ? "⏳ AI…" : "✨ AI"}</option>
       {TEXT_ACTIONS.map((a) => (
         <option key={a.id} value={a.id}>
           {a.label}
@@ -106,11 +162,7 @@ export function AiTextButton() {
   );
 }
 
-type EditorLike = {
-  document: Block[];
-  getTextCursorPosition: () => { block: Block };
-  insertBlocks: (blocks: Block[], ref: Block, placement: "before" | "after") => unknown;
-};
+type EditorLike = { document: Block[] };
 
 /** Slash-menu items; only built when AI is enabled. */
 export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
@@ -123,18 +175,17 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
     announceAi({ kind: "saving", text: "AI meringkas…" });
     try {
       const result = await summarizePage(getTitle(), text);
-      const ref = editor.document[0];
-      editor.insertBlocks(
-        [
-          {
-            type: "callout",
-            props: { tone: "info" },
-            content: "Ringkasan (AI)",
-          } as unknown as Block,
-          ...linesToBlocks(result, true),
-        ],
-        ref,
+      await typeBlocks(
+        editor as unknown as TypeEditor,
+        toLines(result),
+        "bulletListItem",
+        editor.document[0],
         "before",
+        {
+          type: "callout",
+          props: { tone: "info" },
+          content: "Ringkasan (AI)",
+        } as unknown as Block,
       );
       announceAi({ kind: "saved", text: "Ringkasan ditambahkan" });
     } catch (err) {
@@ -151,8 +202,13 @@ export function buildAiSlashItems(editor: EditorLike, getTitle: () => string) {
     announceAi({ kind: "saving", text: "AI menulis…" });
     try {
       const result = await continueWriting(getTitle(), text);
-      const last = editor.document[editor.document.length - 1];
-      editor.insertBlocks(linesToBlocks(result, false), last, "after");
+      await typeBlocks(
+        editor as unknown as TypeEditor,
+        toLines(result),
+        "paragraph",
+        editor.document[editor.document.length - 1],
+        "after",
+      );
       announceAi({ kind: "saved", text: "Tulisan dilanjutkan" });
     } catch (err) {
       announceAi({ kind: "error", text: errText(err) });

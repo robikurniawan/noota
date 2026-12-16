@@ -1993,3 +1993,47 @@ pre.bn-code-block,
     display: none;
   }
 }
+
+.ai-chip {
+  position: fixed;
+  left: 50%;
+  bottom: 1.4rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(32rem, 90vw);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  transform: translateX(-50%);
+}
+
+.ai-chip-saved {
+  color: #4cc38a;
+}
+
+.ai-chip-error {
+  color: var(--danger);
+  border-color: #5a3030;
+}
+
+.ai-spinner {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  border: 2px solid var(--line);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: ai-spin 0.7s linear infinite;
+}
+
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
