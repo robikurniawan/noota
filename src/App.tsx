@@ -9,6 +9,8 @@ import { PAGE_OPEN_EVENT } from "./components/pageLink";
 import { Sidebar } from "./components/Sidebar";
 import { SpotlightSearch } from "./components/SpotlightSearch";
 import { ThemeSync } from "./components/ThemeSync";
+import { AiSettingsPanel } from "./components/AiSettingsPanel";
+import { onAiStatus } from "./lib/ai";
 import { TrashPanel } from "./components/TrashPanel";
 import { loadUiTheme, saveUiTheme, type UiTheme } from "./lib/theme";
 import {
@@ -38,6 +40,7 @@ import {
   savePdfPrintSettings,
   type PdfPrintSettings,
 } from "./lib/pdfSettings";
+import { PDF_COVER_STYLES, type PdfCoverStyle } from "./lib/pdfCovers";
 import {
   appendPageLinkBlock,
   displayTitle,
@@ -53,7 +56,7 @@ import "./App.css";
 
 type Status = { kind: "idle" | "saving" | "saved" | "error"; text: string };
 type Tab = { id: string; title: string; icon: string };
-type MenuPanel = "main" | "appearance" | "pdf" | null;
+type MenuPanel = "main" | "appearance" | "pdf" | "ai" | null;
 
 const SIDEBAR_KEY = "noota.sidebarWidth";
 
@@ -194,6 +197,20 @@ export default function App() {
     })();
   }, [loadIntoMain]);
 
+  useEffect(
+    () =>
+      onAiStatus((s) => {
+        setStatus({ kind: s.kind, text: s.text });
+        if (s.kind === "saved") {
+          window.setTimeout(
+            () => setStatus((cur) => (cur.text === s.text ? { kind: "idle", text: "Ready" } : cur)),
+            3000,
+          );
+        }
+      }),
+    [],
+  );
+
   useEffect(() => {
     const onOpen = (event: Event) => {
       const pageId = (event as CustomEvent<{ pageId: string }>).detail?.pageId;
@@ -254,7 +271,6 @@ export default function App() {
       const cover = next.cover ?? page.cover;
       const cover_position_y =
         next.cover_position_y ?? page.cover_position_y ?? 50;
-      const full_width = next.full_width ?? page.full_width;
       const font_style = next.font_style ?? page.font_style;
       const content_json = next.content_json ?? page.content_json;
       const links = extractLinkedPageIds(content_json);
@@ -264,7 +280,7 @@ export default function App() {
         icon,
         cover,
         coverPositionY: cover_position_y,
-        fullWidth: full_width,
+        fullWidth: true,
         fontStyle: font_style,
         contentJson: content_json,
         linkedPageIds: links,
@@ -304,7 +320,7 @@ export default function App() {
         icon: peekPage.icon,
         cover: peekPage.cover,
         coverPositionY: peekPage.cover_position_y ?? 50,
-        fullWidth: peekPage.full_width,
+        fullWidth: true,
         fontStyle: peekPage.font_style,
         contentJson: content_json,
         linkedPageIds: links,
@@ -365,7 +381,7 @@ export default function App() {
         icon: parent.icon,
         cover: parent.cover,
         coverPositionY: parent.cover_position_y ?? 50,
-        fullWidth: parent.full_width,
+        fullWidth: true,
         fontStyle: parent.font_style,
         contentJson: content_json,
         linkedPageIds: links,
@@ -473,8 +489,9 @@ export default function App() {
         blocks: editor.document as never,
         scalePercent: opts.scalePercent,
         paper: opts.paper,
-        contentWidthPx: page.full_width ? 1100 : 720,
+        contentWidthPx: 1100,
         footerBorder: pdfPrint.footerBorder,
+        generatedCovers: pdfPrint.generatedCovers,
       });
       setStatus({ kind: "saved", text: `Exported ${path}` });
     } catch (err) {
@@ -576,7 +593,7 @@ export default function App() {
   const coverY = page?.cover_position_y ?? 50;
   const innerClass = [
     "content-inner",
-    page?.full_width ? "full" : "compact",
+    "full",
     `font-${page?.font_style || "default"}`,
   ].join(" ");
 
@@ -789,6 +806,14 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    className="has-sub"
+                    onClick={() => setMenuPanel("ai")}
+                  >
+                    AI
+                    <span>›</span>
+                  </button>
+                  <button
+                    type="button"
                     className="danger"
                     onClick={() => void handleDelete(page.id)}
                   >
@@ -799,6 +824,9 @@ export default function App() {
                     {dataDir ? ` · ${dataDir}` : ""}
                   </div>
                 </>
+              )}
+              {menuPanel === "ai" && (
+                <AiSettingsPanel onBack={() => setMenuPanel("main")} />
               )}
               {menuPanel === "appearance" && (
                 <>
@@ -851,20 +879,6 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  <div className="menu-title">Layout</div>
-                  <label className="toggle-row">
-                    <span>Full width</span>
-                    <input
-                      type="checkbox"
-                      checked={!!page.full_width}
-                      onChange={(e) =>
-                        void persist(
-                          { full_width: e.target.checked },
-                          "Layout updated",
-                        )
-                      }
-                    />
-                  </label>
                 </>
               )}
               {menuPanel === "pdf" && (
@@ -910,6 +924,60 @@ export default function App() {
                       }}
                     />
                   </label>
+                  <div className="menu-title">Generated covers</div>
+                  <label className="toggle-row">
+                    <span>Front & back covers</span>
+                    <input
+                      type="checkbox"
+                      checked={pdfPrint.generatedCovers.enabled}
+                      onChange={(e) => {
+                        const next = {
+                          ...pdfPrint,
+                          generatedCovers: {
+                            ...pdfPrint.generatedCovers,
+                            enabled: e.target.checked,
+                          },
+                        };
+                        setPdfPrint(next);
+                        savePdfPrintSettings(next);
+                      }}
+                    />
+                  </label>
+                  <label className="toggle-row pdf-cover-style-row">
+                    <span>Cover style</span>
+                    <select
+                      value={pdfPrint.generatedCovers.style}
+                      disabled={!pdfPrint.generatedCovers.enabled}
+                      onChange={(e) => {
+                        const next = {
+                          ...pdfPrint,
+                          generatedCovers: {
+                            ...pdfPrint.generatedCovers,
+                            style: e.target.value as PdfCoverStyle,
+                          },
+                        };
+                        setPdfPrint(next);
+                        savePdfPrintSettings(next);
+                      }}
+                    >
+                      {PDF_COVER_STYLES.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="pdf-cover-swatches">
+                    <span>Cover colors follow footer</span>
+                    <i
+                      style={{ background: pdfPrint.footerBorder.color1 }}
+                      title={pdfPrint.footerBorder.color1}
+                    />
+                    <i
+                      style={{ background: pdfPrint.footerBorder.color2 }}
+                      title={pdfPrint.footerBorder.color2}
+                    />
+                  </div>
                   <div className="menu-title">Footer border</div>
                   <label className="toggle-row">
                     <span>Dual-color border</span>
@@ -1022,7 +1090,7 @@ export default function App() {
             canvasRef={pageCanvasRef}
             scalePercent={pdfScale}
             paper="a4"
-            fullWidth={!!page?.full_width}
+            fullWidth
             pageKey={page?.id || ""}
           />
           {page && !loading ? (

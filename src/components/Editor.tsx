@@ -44,6 +44,8 @@ import { detectCodeLanguage } from "../lib/detectCodeLang";
 import { isImagePath, uploadLocalFile, uploadLocalPath } from "../lib/uploads";
 import { callout } from "./callout";
 import { Font, SetFontStyleButton } from "./fontStyle";
+import { AiTextButton, buildAiSlashItems } from "./aiActions";
+import { loadAiSettings } from "../lib/ai";
 import { pageLink } from "./pageLink";
 import { tableOfContents } from "./toc";
 import type { Page, PageSummary } from "../lib/api";
@@ -82,6 +84,7 @@ function CustomFormattingToolbar() {
       />
       <BasicTextStyleButton basicTextStyle="strike" key="strikeStyleButton" />
       <SetFontStyleButton key="fontStyleButton" />
+      <AiTextButton key="aiTextButton" />
       <TextAlignButton textAlignment="left" key="textAlignLeftButton" />
       <TextAlignButton textAlignment="center" key="textAlignCenterButton" />
       <TextAlignButton textAlignment="right" key="textAlignRightButton" />
@@ -523,8 +526,19 @@ export function Editor({
                 onItemClick: () => insertPageLink(editor, p),
               }));
 
+            const aiItems = loadAiSettings().enabled
+              ? buildAiSlashItems(editor as never, () => "Catatan")
+              : [];
+
             return filterSuggestionItems(
-              [...defaults, ...callouts, tocItem, newPageItem, ...linkItems],
+              [
+                ...defaults,
+                ...callouts,
+                tocItem,
+                newPageItem,
+                ...aiItems,
+                ...linkItems,
+              ],
               query,
             );
           }}

@@ -860,17 +860,149 @@ button.primary {
   box-sizing: border-box;
   width: 100%;
   margin-inline: auto;
-  padding-inline: 3rem;
-  max-width: var(--content-compact);
+  padding-inline: 4rem;
+  max-width: var(--content-full);
 }
 
-.content-inner.compact {
-  max-width: var(--content-compact);
-}
-
+.content-inner.compact,
 .content-inner.full {
   max-width: var(--content-full);
   padding-inline: 4rem;
+}
+
+.ai-note {
+  margin: 0;
+  padding: 0.1rem 0.55rem 0.5rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+.ai-fields {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0 0.55rem 0.4rem;
+}
+
+.ai-fields label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.ai-fields input,
+.ai-fields select {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: inherit;
+}
+
+.ai-key-row {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.ai-key-row button,
+.ai-test-row button {
+  flex-shrink: 0;
+  font-size: 0.74rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ai-key-row button:disabled,
+.ai-test-row button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ai-hint {
+  font-size: 0.66rem;
+  color: var(--faint);
+}
+
+.ai-link {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.ai-test-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.15rem 0.55rem 0.5rem;
+}
+
+.ai-test {
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.ai-test-ok {
+  color: #4cc38a;
+}
+
+.ai-test-error {
+  color: var(--danger);
+}
+
+.ai-test-busy {
+  color: var(--faint);
+}
+
+.bn-ai-select {
+  max-width: 7.5rem;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.3rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.pdf-cover-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.55rem 0.45rem;
+  font-size: 0.7rem;
+  color: var(--faint);
+}
+
+.pdf-cover-swatches span {
+  margin-right: auto;
+}
+
+.pdf-cover-swatches i {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+.pdf-cover-style-row select {
+  max-width: 11rem;
+  font-size: 0.78rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 0.25rem 0.4rem;
 }
 
 .content-inner.font-default,

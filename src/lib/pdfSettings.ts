@@ -1,3 +1,6 @@
+import type { PdfCoverStyle } from "./pdfCovers";
+import { PDF_COVER_STYLES } from "./pdfCovers";
+
 export type PdfFooterBorder = {
   enabled: boolean;
   color1: string;
@@ -7,9 +10,15 @@ export type PdfFooterBorder = {
   gap: number;
 };
 
+export type PdfGeneratedCovers = {
+  enabled: boolean;
+  style: PdfCoverStyle;
+};
+
 export type PdfPrintSettings = {
   pageDividers: boolean;
   footerBorder: PdfFooterBorder;
+  generatedCovers: PdfGeneratedCovers;
 };
 
 const KEY = "noota.pdfPrintSettings";
@@ -24,7 +33,17 @@ const DEFAULTS: PdfPrintSettings = {
     thickness2: 0.8,
     gap: 0,
   },
+  generatedCovers: {
+    enabled: false,
+    style: "brand",
+  },
 };
+
+function normalizeStyle(raw: unknown): PdfCoverStyle {
+  const id = String(raw || "");
+  if (PDF_COVER_STYLES.some((s) => s.id === id)) return id as PdfCoverStyle;
+  return "brand";
+}
 
 export function loadPdfPrintSettings(): PdfPrintSettings {
   try {
@@ -36,6 +55,10 @@ export function loadPdfPrintSettings(): PdfPrintSettings {
       footerBorder: {
         ...DEFAULTS.footerBorder,
         ...(parsed.footerBorder || {}),
+      },
+      generatedCovers: {
+        enabled: !!parsed.generatedCovers?.enabled,
+        style: normalizeStyle(parsed.generatedCovers?.style),
       },
     };
   } catch {

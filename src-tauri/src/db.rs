@@ -310,7 +310,7 @@ pub fn create_page(
         },
         cover: String::new(),
         cover_position_y: 50.0,
-        full_width: false,
+        full_width: true,
         font_style: "default".into(),
         content_json: "[]".into(),
         created_at: ts.clone(),

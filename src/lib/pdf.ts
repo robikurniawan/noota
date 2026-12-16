@@ -3,6 +3,11 @@ import * as pdfjs from "pdfjs-dist";
 import { invoke } from "@tauri-apps/api/core";
 import type { BlockNoteEditor } from "@blocknote/core";
 import { pdfMarginPt } from "./pdfPageMetrics";
+import {
+  coverWantsDarkLogo,
+  renderGeneratedCover,
+  type PdfCoverStyle,
+} from "./pdfCovers";
 const CALLOUT_EMOJI: Record<string, string> = {
   idea: "💡",
   info: "ℹ️",
@@ -48,6 +53,11 @@ type PdfOptions = {
     thickness1: number;
     thickness2: number;
     gap?: number;
+  };
+  /** Auto-generated full-page front + back covers. */
+  generatedCovers?: {
+    enabled: boolean;
+    style: PdfCoverStyle;
   };
 };
 
@@ -453,6 +463,39 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
     );
   };
 
+  const coverPages = new Set<number>();
+  const brandLogo = await loadImage("/noota-logo-dark.png");
+  const lightLogo = await loadImage("/noota-logo.png");
+  const genCovers = opts.generatedCovers;
+
+  const coverColors = {
+    color1: opts.footerBorder?.color1 || "#7c48ee",
+    color2: opts.footerBorder?.color2 || "#5424d8",
+  };
+  const coverStyle = genCovers?.style || "brand";
+  const coverLogo = coverWantsDarkLogo(coverStyle, coverColors)
+    ? brandLogo
+    : lightLogo || brandLogo;
+
+  if (genCovers?.enabled) {
+    const front = await renderGeneratedCover({
+      kind: "front",
+      style: coverStyle,
+      title,
+      icon: opts.icon || "",
+      pageW,
+      pageH,
+      logo: coverLogo,
+      colors: coverColors,
+    });
+    if (front) {
+      doc.addImage(front, "JPEG", 0, 0, pageW, pageH);
+      coverPages.add(1);
+      doc.addPage();
+      y = margin;
+    }
+  }
+
   if (opts.coverSrc) {
     const cover = await loadImage(opts.coverSrc);
     if (cover) {
@@ -735,7 +778,24 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
 
   await walk(opts.blocks || [], 0);
 
-  const brandLogo = await loadImage("/noota-logo-dark.png");
+  if (genCovers?.enabled) {
+    doc.addPage();
+    const back = await renderGeneratedCover({
+      kind: "back",
+      style: coverStyle,
+      title,
+      icon: opts.icon || "",
+      pageW,
+      pageH,
+      logo: coverLogo,
+      colors: coverColors,
+    });
+    if (back) {
+      doc.addImage(back, "JPEG", 0, 0, pageW, pageH);
+      coverPages.add(doc.getNumberOfPages());
+    }
+  }
+
   const logoSize = 9;
   const logoData = brandLogo ? logoToPng(brandLogo, 36) : "";
   const emojiPaint = renderFooterEmoji("🔰", 7.5);
@@ -744,6 +804,7 @@ export async function exportBlocksToPdf(opts: PdfOptions): Promise<void> {
   const border = opts.footerBorder;
   for (let i = 1; i <= total; i += 1) {
     doc.setPage(i);
+    if (coverPages.has(i)) continue;
 
     // Dual-color border flush to the bottom edge of the page (no gap between colors).
     if (border?.enabled) {

@@ -1,3 +1,4 @@
+mod ai;
 mod db;
 
 use std::fs;
@@ -202,6 +203,35 @@ fn write_binary_file(path: String, data: Vec<u8>) -> Result<(), String> {
     fs::write(&path, data).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn ai_save_key(provider: String, key: String) -> Result<(), String> {
+    if key.trim().is_empty() {
+        return Err("API key kosong.".into());
+    }
+    ai::set_key(&provider, &key)
+}
+
+#[tauri::command]
+fn ai_has_key(provider: String) -> bool {
+    ai::has_key(&provider)
+}
+
+#[tauri::command]
+fn ai_remove_key(provider: String) -> Result<(), String> {
+    ai::delete_key(&provider)
+}
+
+#[tauri::command]
+async fn ai_chat(
+    provider: String,
+    base_url: String,
+    model: String,
+    messages: Vec<ai::ChatMessage>,
+    needs_key: bool,
+) -> Result<String, String> {
+    ai::chat(&provider, &base_url, &model, messages, needs_key).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -233,6 +263,10 @@ pub fn run() {
             write_text_file,
             write_attachment_file,
             write_binary_file,
+            ai_save_key,
+            ai_has_key,
+            ai_remove_key,
+            ai_chat,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Noota");

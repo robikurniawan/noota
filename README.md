@@ -31,6 +31,13 @@ Built with **Tauri 2**, **React**, **BlockNote**, and **SQLite**.
 - PDF footer branding + optional dual-color bottom border
 - Soft page-divider guides in the editor (aligned to export scale)
 - Import Markdown / PDF text into a page
+- Generated front/back PDF covers; colors follow the footer's two colors
+
+### AI (optional, off by default)
+- ⋯ → **AI**: pick a provider (Grok/xAI, DeepSeek, OpenAI, Claude, Gemini, OpenRouter, Groq, Ollama, or any OpenAI-compatible URL), set model, test the connection
+- API keys are stored in the macOS Keychain and never returned to the UI
+- Select text → **✨ AI** (fix, shorten, formal, friendly, summarize, translate); `/` → *AI · Ringkas halaman* / *Lanjutkan menulis*
+- Only the text you act on is sent to the provider; Ollama keeps everything local
 
 ## Requirements
 
