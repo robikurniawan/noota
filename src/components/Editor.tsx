@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BlockNoteSchema,
   createCodeBlockSpec,
@@ -46,6 +46,12 @@ import { callout } from "./callout";
 import { Font, SetFontStyleButton } from "./fontStyle";
 import { AiTextButton, buildAiSlashItems } from "./aiActions";
 import { loadAiSettings } from "../lib/ai";
+import {
+  CROP_EVENT,
+  ImageCropButton,
+  ImageCropDialog,
+  type CropRequest,
+} from "./ImageCrop";
 import { pageLink } from "./pageLink";
 import { tableOfContents } from "./toc";
 import type { Page, PageSummary } from "../lib/api";
@@ -76,6 +82,7 @@ function CustomFormattingToolbar() {
       <BlockTypeSelect key="blockTypeSelect" />
       <FileCaptionButton key="fileCaptionButton" />
       <FileReplaceButton key="replaceFileButton" />
+      <ImageCropButton key="imageCropButton" />
       <BasicTextStyleButton basicTextStyle="bold" key="boldStyleButton" />
       <BasicTextStyleButton basicTextStyle="italic" key="italicStyleButton" />
       <BasicTextStyleButton
@@ -206,6 +213,7 @@ export function Editor({
   const createPageRef = useRef(onCreatePage);
   createPageRef.current = onCreatePage;
   const detectTimer = useRef<number | null>(null);
+  const [cropReq, setCropReq] = useState<CropRequest | null>(null);
 
   const initial = useMemo(
     () => parseBlocks(initialContent),
@@ -230,6 +238,13 @@ export function Editor({
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageId, editor]);
+
+  useEffect(() => {
+    const onCrop = (e: Event) =>
+      setCropReq((e as CustomEvent<CropRequest>).detail);
+    window.addEventListener(CROP_EVENT, onCrop);
+    return () => window.removeEventListener(CROP_EVENT, onCrop);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -544,6 +559,24 @@ export function Editor({
           }}
         />
       </BlockNoteView>
+      {cropReq ? (
+        <ImageCropDialog
+          request={cropReq}
+          onClose={() => setCropReq(null)}
+          onApply={async (blob, mime) => {
+            const ext = mime === "image/jpeg" ? "jpg" : "png";
+            const base = cropReq.name.replace(/\.[^.]+$/, "") || "image";
+            const url = await uploadLocalFile(
+              new File([blob], `${base}-crop.${ext}`, { type: mime }),
+            );
+            editor.updateBlock(cropReq.blockId, {
+              type: "image",
+              props: { url },
+            } as never);
+            setCropReq(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

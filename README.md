@@ -22,7 +22,7 @@ Built with **Tauri 2**, **React**, **BlockNote**, and **SQLite**.
 ### Editor
 - BlockNote blocks: headings, lists, tables, quotes, images, code (Atom Dark), callouts
 - `/` slash menu — including **Table of Contents**, page links, callouts
-- Drag-and-drop images into the page
+- Drag-and-drop images into the page; select an image → **✂ Crop** (free or 1:1 / 4:3 / 16:9 / 3:4)
 - Block handle to move blocks
 - Spotlight search across pages (`⌘K`-style)
 
