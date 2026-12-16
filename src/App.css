@@ -2479,3 +2479,14 @@ pre.bn-code-block,
 .file-actions .danger {
   color: var(--danger);
 }
+
+.menu-sep {
+  height: 1px;
+  margin: 0.3rem 0.4rem;
+  background: var(--line);
+}
+
+.menu-sep + .menu-title,
+.page-menu > .menu-title:first-child {
+  padding-top: 0.3rem;
+}

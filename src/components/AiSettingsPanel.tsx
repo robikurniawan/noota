@@ -82,7 +82,7 @@ export function AiSettingsPanel({ onBack }: Props) {
   return (
     <>
       <button type="button" className="back" onClick={onBack}>
-        ‹ AI
+        ‹ AI assistant
       </button>
 
       <label className="toggle-row">
