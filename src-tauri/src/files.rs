@@ -114,7 +114,71 @@ pub fn get_file(conn: &Connection, data_dir: &Path, id: &str) -> Result<FileEntr
     .map_err(|e| e.to_string())
 }
 
+/// Record a file that already sits in `attachments/` (no copy).
+pub fn register_existing(
+    conn: &Connection,
+    stored: &str,
+    name: &str,
+    size: i64,
+    created_at: &str,
+) -> Result<(), String> {
+    let exists: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM files WHERE stored = ?1",
+            params![stored],
+            |r| r.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+    if exists > 0 {
+        return Ok(());
+    }
+    conn.execute(
+        "INSERT INTO files (id, name, caption, mime, size, stored, created_at)
+         VALUES (?1, ?2, '', ?3, ?4, ?5, ?6)",
+        params![
+            Uuid::new_v4().to_string(),
+            name,
+            guess_mime(stored),
+            size,
+            stored,
+            created_at
+        ],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Pick up files in `attachments/` that are not in the library yet
+/// (older uploads, images dropped into notes, crops).
+pub fn sync_attachments(conn: &Connection, data_dir: &Path) -> Result<(), String> {
+    let dir = data_dir.join("attachments");
+    let Ok(read) = fs::read_dir(&dir) else {
+        return Ok(());
+    };
+    for item in read.flatten() {
+        let path = item.path();
+        if !path.is_file() {
+            continue;
+        }
+        let Some(stored) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if stored.starts_with('.') {
+            continue;
+        }
+        let meta = item.metadata().ok();
+        let size = meta.as_ref().map(|m| m.len() as i64).unwrap_or(0);
+        let created = meta
+            .and_then(|m| m.created().or_else(|_| m.modified()).ok())
+            .map(|t| chrono::DateTime::<Utc>::from(t).to_rfc3339())
+            .unwrap_or_else(|| Utc::now().to_rfc3339());
+        register_existing(conn, stored, stored, size, &created)?;
+    }
+    Ok(())
+}
+
 pub fn list_files(conn: &Connection, data_dir: &Path) -> Result<Vec<FileEntry>, String> {
+    sync_attachments(conn, data_dir)?;
     let mut stmt = conn
         .prepare(
             "SELECT id, name, caption, mime, size, stored, created_at

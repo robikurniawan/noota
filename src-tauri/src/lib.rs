@@ -130,7 +130,22 @@ fn write_attachment_file(
     data: Vec<u8>,
     file_name: String,
 ) -> Result<String, String> {
-    write_attachment(&state.data_dir, &data, &file_name)
+    let path = write_attachment(&state.data_dir, &data, &file_name)?;
+    // Keep the Files library in sync with uploads made inside notes.
+    if let (Ok(conn), Some(stored)) = (
+        state.conn.lock(),
+        std::path::Path::new(&path).file_name().and_then(|n| n.to_str()),
+    ) {
+        let name = if file_name.trim().is_empty() { stored } else { file_name.trim() };
+        let _ = files::register_existing(
+            &conn,
+            stored,
+            name,
+            data.len() as i64,
+            &chrono::Utc::now().to_rfc3339(),
+        );
+    }
+    Ok(path)
 }
 
 #[tauri::command]
