@@ -280,6 +280,31 @@ body.resizing-sidebar .sidebar-resizer {
   text-align: left;
 }
 
+.quick {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.nav-btn {
+  font-size: 0.9rem;
+}
+
+.nav-ico {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.nav-btn:hover .nav-ico {
+  opacity: 1;
+}
+
 .nav-btn:hover,
 .tab:hover {
   background: var(--sidebar-hover);
