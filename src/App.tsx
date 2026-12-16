@@ -815,21 +815,12 @@ export default function App() {
             <div className="page-menu" ref={menuRef}>
               {menuPanel === "main" && (
                 <>
-                  <div className="menu-title">Page actions</div>
-                  <button type="button" onClick={() => void handleImportMd()}>
-                    Import Markdown
-                  </button>
+                  <div className="menu-title">Page</div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setMenuPanel(null);
-                      setExportOpen(true);
-                    }}
+                    onClick={() => void handleNewChild(page.id)}
                   >
-                    Export
-                  </button>
-                  <button type="button" onClick={() => void handleImportPdf()}>
-                    Import PDF
+                    Add sub-page
                   </button>
                   <button type="button" onClick={() => void handleAddCover()}>
                     {page.cover ? "Change cover" : "Add cover"}
@@ -839,18 +830,33 @@ export default function App() {
                       Remove cover
                     </button>
                   ) : null}
+
+                  <div className="menu-sep" />
+                  <div className="menu-title">Import &amp; export</div>
+                  <button type="button" onClick={() => void handleImportMd()}>
+                    Import from Markdown
+                  </button>
+                  <button type="button" onClick={() => void handleImportPdf()}>
+                    Import from PDF
+                  </button>
                   <button
                     type="button"
-                    onClick={() => void handleNewChild(page.id)}
+                    onClick={() => {
+                      setMenuPanel(null);
+                      setExportOpen(true);
+                    }}
                   >
-                    Add sub-page
+                    Export…
                   </button>
+
+                  <div className="menu-sep" />
+                  <div className="menu-title">Settings</div>
                   <button
                     type="button"
                     className="has-sub"
                     onClick={() => setMenuPanel("appearance")}
                   >
-                    Appearance & layout
+                    Appearance
                     <span>›</span>
                   </button>
                   <button
@@ -858,7 +864,7 @@ export default function App() {
                     className="has-sub"
                     onClick={() => setMenuPanel("pdf")}
                   >
-                    PDF & print
+                    PDF &amp; print
                     <span>›</span>
                   </button>
                   <button
@@ -866,9 +872,11 @@ export default function App() {
                     className="has-sub"
                     onClick={() => setMenuPanel("ai")}
                   >
-                    AI
+                    AI assistant
                     <span>›</span>
                   </button>
+
+                  <div className="menu-sep" />
                   <button
                     type="button"
                     className="danger"
@@ -892,7 +900,7 @@ export default function App() {
                     className="back"
                     onClick={() => setMenuPanel("main")}
                   >
-                    ‹ Appearance & layout
+                    ‹ Appearance
                   </button>
                   <div className="menu-title">Theme</div>
                   <div className="theme-buttons">
