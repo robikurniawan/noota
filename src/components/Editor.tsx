@@ -41,6 +41,7 @@ import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 import type { UiTheme } from "../lib/theme";
 import { detectCodeLanguage } from "../lib/detectCodeLang";
+import { mediaUrlsForDisplay } from "../lib/mediaUrl";
 import { isImagePath, uploadLocalFile, uploadLocalPath } from "../lib/uploads";
 import {
   FILES_PICK_EVENT,
@@ -125,7 +126,8 @@ function parseBlocks(raw: string): Block[] | undefined {
   try {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed as Block[];
+      // Paths in SQLite → fresh asset:// URLs for this session.
+      return mediaUrlsForDisplay(parsed as Block[]);
     }
   } catch {
     // ignore

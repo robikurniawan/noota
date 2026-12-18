@@ -212,8 +212,27 @@ pub fn update_file(
 
 pub fn delete_file(conn: &Connection, data_dir: &Path, id: &str) -> Result<(), String> {
     let entry = get_file(conn, data_dir, id)?;
+    // Keep the file on disk if a page still points at it — otherwise images
+    // in notes go blank after a Files delete + app restart.
+    let stored = Path::new(&entry.path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or_default();
+    let still_used: i64 = conn
+        .query_row(
+            "SELECT COUNT(*) FROM pages
+             WHERE content_json LIKE ?1 OR content_json LIKE ?2",
+            params![
+                format!("%{}%", entry.path.replace('\\', "\\\\")),
+                format!("%{stored}%")
+            ],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
     conn.execute("DELETE FROM files WHERE id = ?1", params![id])
         .map_err(|e| e.to_string())?;
-    let _ = fs::remove_file(entry.path);
+    if still_used == 0 {
+        let _ = fs::remove_file(&entry.path);
+    }
     Ok(())
 }

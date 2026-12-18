@@ -93,6 +93,7 @@ impl DbState {
 
         crate::files::init_table(&conn)?;
         migrate_columns(&conn)?;
+        migrate_media_urls_to_paths(&conn)?;
         let _ = conn.execute_batch("DROP TABLE IF EXISTS notes;");
 
         let count: i64 = conn
@@ -127,6 +128,139 @@ fn migrate_columns(conn: &Connection) -> Result<(), String> {
     )?;
     add("deleted_at", "deleted_at TEXT")?;
     Ok(())
+}
+
+/// Older builds stored convertFileSrc() asset:// URLs in page JSON. Those can
+/// stop loading after restart. Persist absolute filesystem paths instead (same
+/// pattern as page covers).
+fn migrate_media_urls_to_paths(conn: &Connection) -> Result<(), String> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, content_json FROM pages
+             WHERE content_json LIKE '%asset://%'
+                OR content_json LIKE '%asset.localhost%'",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+        .map_err(|e| e.to_string())?;
+
+    let mut updates: Vec<(String, String)> = Vec::new();
+    for row in rows {
+        let (id, json) = row.map_err(|e| e.to_string())?;
+        let Ok(mut value) = serde_json::from_str::<serde_json::Value>(&json) else {
+            continue;
+        };
+        if rewrite_media_urls(&mut value) {
+            updates.push((id, value.to_string()));
+        }
+    }
+    drop(stmt);
+
+    for (id, json) in updates {
+        conn.execute(
+            "UPDATE pages SET content_json = ?2 WHERE id = ?1",
+            params![id, json],
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+fn extract_fs_path(url: &str) -> Option<String> {
+    if url.is_empty() {
+        return None;
+    }
+    if url.starts_with('/') && !url.starts_with("//") {
+        return Some(url.to_string());
+    }
+    if url.len() >= 3
+        && url.as_bytes()[0].is_ascii_alphabetic()
+        && url.as_bytes()[1] == b':'
+        && (url.as_bytes()[2] == b'\\' || url.as_bytes()[2] == b'/')
+    {
+        return Some(url.to_string());
+    }
+
+    let encoded = url
+        .strip_prefix("asset://localhost/")
+        .or_else(|| url.strip_prefix("https://asset.localhost/"))
+        .or_else(|| url.strip_prefix("http://asset.localhost/"))?;
+    let encoded = encoded.split(['?', '#']).next().unwrap_or(encoded);
+    let path = urlencoding_decode(encoded)?;
+    if path.starts_with('/')
+        || (path.len() >= 3
+            && path.as_bytes()[0].is_ascii_alphabetic()
+            && path.as_bytes()[1] == b':')
+    {
+        Some(path)
+    } else {
+        Some(format!("/{path}"))
+    }
+}
+
+fn urlencoding_decode(input: &str) -> Option<String> {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' if i + 2 < bytes.len() => {
+                let h = || -> Option<u8> {
+                    let a = (bytes[i + 1] as char).to_digit(16)? as u8;
+                    let b = (bytes[i + 2] as char).to_digit(16)? as u8;
+                    Some((a << 4) | b)
+                };
+                out.push(h()?);
+                i += 3;
+            }
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            c => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+fn rewrite_media_urls(value: &mut serde_json::Value) -> bool {
+    let mut changed = false;
+    match value {
+        serde_json::Value::Object(map) => {
+            if let Some(props) = map.get_mut("props") {
+                if let Some(obj) = props.as_object_mut() {
+                    if let Some(url_val) = obj.get("url").cloned() {
+                        if let Some(url) = url_val.as_str() {
+                            if let Some(path) = extract_fs_path(url) {
+                                if path != url {
+                                    obj.insert("url".into(), serde_json::Value::String(path));
+                                    changed = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            for child in map.values_mut() {
+                if rewrite_media_urls(child) {
+                    changed = true;
+                }
+            }
+        }
+        serde_json::Value::Array(items) => {
+            for item in items {
+                if rewrite_media_urls(item) {
+                    changed = true;
+                }
+            }
+        }
+        _ => {}
+    }
+    changed
 }
 
 fn existing_columns(conn: &Connection, table: &str) -> Result<Vec<String>, String> {

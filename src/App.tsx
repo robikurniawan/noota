@@ -20,6 +20,7 @@ import {
   type FileEntry,
   type FilePickRequest,
 } from "./lib/files";
+import { stringifyBlocksForStorage } from "./lib/mediaUrl";
 import { loadUiTheme, saveUiTheme, type UiTheme } from "./lib/theme";
 import {
   clearPageCover,
@@ -331,15 +332,6 @@ export default function App() {
   const insertFileIntoPage = useCallback(
     async (pageId: string, file: FileEntry) => {
       const image = isImageFile(file);
-      const block = {
-        type: image ? "image" : "file",
-        props: {
-          url: fileUrl(file),
-          name: file.name,
-          caption: file.caption,
-          ...(image ? { showPreview: true, previewWidth: 560 } : {}),
-        },
-      };
       const live =
         page?.id === pageId
           ? editorRef.current
@@ -347,6 +339,15 @@ export default function App() {
             ? peekEditorRef.current
             : null;
       if (live) {
+        const block = {
+          type: image ? "image" : "file",
+          props: {
+            url: fileUrl(file),
+            name: file.name,
+            caption: file.caption,
+            ...(image ? { showPreview: true, previewWidth: 560 } : {}),
+          },
+        };
         const doc = live.document as Block[];
         live.insertBlocks([block] as never, doc[doc.length - 1], "after");
         return;
@@ -359,7 +360,17 @@ export default function App() {
       } catch {
         // start fresh
       }
-      const content_json = JSON.stringify([...blocks, block]);
+      // Persist absolute path — convertFileSrc is rebuilt when the page opens.
+      const block = {
+        type: image ? "image" : "file",
+        props: {
+          url: file.path,
+          name: file.name,
+          caption: file.caption,
+          ...(image ? { showPreview: true, previewWidth: 560 } : {}),
+        },
+      };
+      const content_json = stringifyBlocksForStorage([...blocks, block]);
       await upsertPage({
         id: target.id,
         title: target.title,
@@ -382,7 +393,7 @@ export default function App() {
       if (!page) return;
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
       setStatus({ kind: "saving", text: "Saving…" });
-      const content_json = JSON.stringify(blocks);
+      const content_json = stringifyBlocksForStorage(blocks);
       saveTimer.current = window.setTimeout(() => {
         void persist({ content_json }).catch((err) => {
           const message = err instanceof Error ? err.message : String(err);
@@ -421,7 +432,7 @@ export default function App() {
       peekEditorRef.current = editor;
       if (!peekPage) return;
       if (peekSaveTimer.current) window.clearTimeout(peekSaveTimer.current);
-      const content_json = JSON.stringify(blocks);
+      const content_json = stringifyBlocksForStorage(blocks);
       peekSaveTimer.current = window.setTimeout(() => {
         void persistPeek(content_json).catch(() => {
           /* peek save is silent */
@@ -600,7 +611,7 @@ export default function App() {
       });
       await importPdfIntoEditor(editor, file);
       await persist(
-        { content_json: JSON.stringify(editor.document) },
+        { content_json: stringifyBlocksForStorage(editor.document as unknown[]) },
         "Imported PDF",
       );
       setMenuPanel(null);
@@ -623,7 +634,7 @@ export default function App() {
       const blocks = await editor.tryParseMarkdownToBlocks(markdown);
       editor.replaceBlocks(editor.document, blocks);
       await persist(
-        { content_json: JSON.stringify(blocks) },
+        { content_json: stringifyBlocksForStorage(blocks as unknown[]) },
         "Imported Markdown",
       );
       setMenuPanel(null);
